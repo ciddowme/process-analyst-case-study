@@ -1,0 +1,24 @@
+{
+  "name": "insurance-policy-bpmn",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OMG BPMN 2.0 modeling harness and specification for insurance policy purchase process",
+  "scripts": {
+    "xsd": "node scripts/validate-xsd.mjs",
+    "lint": "bpmnlint",
+    "render": "node scripts/render-bpmn.mjs",
+    "layout": "node scripts/check-layout.mjs",
+    "check": "node scripts/check-bpmn.mjs",
+    "test:harness": "node scripts/test-harness.mjs",
+    "build:simulator": "node scripts/build-simulator.mjs",
+    "simulator": "node scripts/serve-simulator.mjs",
+    "verify:simulator": "node scripts/verify-simulator.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "bpmn-js": "^18.0.0",
+    "bpmnlint": "^11.0.0",
+    "playwright-core": "^1.50.0"
+  }
+}

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <title>Покупка страхового полиса (OMG BPMN 2.0) - Интерактивный симулятор</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Компактная шапка -->
+    <header class="app-header no-print">
+      <div class="header-left">
+        <span class="header-accent-bar" aria-hidden="true"></span>
+        <div class="header-titles">
+          <h1 class="header-title">Тестовое задание · Процессный аналитик Senior</h1>
+          <p class="header-subtitle">Покупка страхового полиса (OMG BPMN 2.0)</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Переключатель видов">
+        <button type="button" class="tab-btn is-active" data-view="simulator" id="tab-simulator">
+          Симулятор
+        </button>
+        <button type="button" class="tab-btn" data-view="onepager" id="tab-onepager">
+          One-Pager A4
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <span class="validation-badge" title="Проверено детерминированными сенсорами репозитория">
+          <span class="badge-dot" aria-hidden="true"></span>
+          0 ошибок: OMG XSD · bpmnlint · Layout
+        </span>
+        <div class="download-group" aria-label="Скачать артефакты">
+          <button type="button" class="btn-outline btn-xs" id="btn-download-bpmn" title="Скачать исходный XML OMG BPMN 2.0">
+            .bpmn
+          </button>
+          <button type="button" class="btn-outline btn-xs" id="btn-download-svg" title="Скачать векторный SVG">
+            SVG
+          </button>
+          <button type="button" class="btn-outline btn-xs" id="btn-download-png" title="Скачать растровый PNG 2x">
+            PNG 2x
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Панель сценариев и контроллер шагов (только в режиме Симулятора) -->
+    <section class="control-bar no-print" id="control-bar" aria-label="Управление сценариями">
+      <div class="presets-group">
+        <span class="control-label">Сценарии:</span>
+        <button type="button" class="preset-btn is-active" data-preset="happy" id="preset-happy">
+          Успешная покупка
+        </button>
+        <button type="button" class="preset-btn" data-preset="retry_then_buy" id="preset-retry">
+          Пустой список -&gt; Изменить условия -&gt; Покупка
+        </button>
+        <button type="button" class="preset-btn" data-preset="empty_timeout" id="preset-timeout">
+          Пустой список -&gt; Таймаут сессии
+        </button>
+        <span class="branch-status-pill is-hidden" id="branch-status-pill">Ветка: Таймаут оплаты</span>
+      </div>
+
+      <div class="stepper-group">
+        <span class="step-counter" id="step-counter">Шаг 1 / 9</span>
+        <div class="stepper-buttons">
+          <button type="button" class="btn-outline btn-sm" id="btn-step-prev" title="Шаг назад">
+            Назад
+          </button>
+          <button type="button" class="btn-primary btn-sm" id="btn-step-auto" title="Автоматическое проигрывание">
+            Авто
+          </button>
+          <button type="button" class="btn-outline btn-sm" id="btn-step-next" title="Шаг вперед">
+            Вперед
+          </button>
+          <button type="button" class="btn-outline btn-sm" id="btn-step-reset" title="Сбросить к началу сценария">
+            Сброс
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Основной вид: Сплит-экран симулятора -->
+    <main class="simulator-view no-print" id="simulator-view">
+      <!-- Левая колонка: Мини-прототип + 6 рисков -->
+      <aside class="left-sidebar">
+        <!-- Мини-прототип приложения «Страховки» -->
+        <section class="proto-card" aria-label="Мини-прототип приложения Страховки">
+          <div class="proto-header">
+            <div class="proto-app-name">
+              <span class="proto-dot" aria-hidden="true"></span>
+              <span>Страховки · Прототип экрана</span>
+            </div>
+            <span class="proto-state-pill" id="proto-state-pill">Поиск</span>
+          </div>
+          <div class="proto-body" id="proto-body">
+            <!-- Рендерится динамически из app.js -->
+          </div>
+        </section>
+
+        <!-- Блок 6 рисков продакшена (R1-R6) -->
+        <section class="risks-card" aria-label="6 рисков продакшена">
+          <div class="risks-header">
+            <h2 class="section-heading">6 рисков продакшена (R1-R6)</h2>
+            <button type="button" class="btn-link is-hidden" id="btn-clear-risk">Сбросить</button>
+          </div>
+          <div class="risks-list" id="risks-list">
+            <!-- Рендерится из app.js -->
+          </div>
+          <div class="risk-detail is-hidden" id="risk-detail" aria-live="polite">
+            <!-- Карточка выбранного риска -->
+          </div>
+        </section>
+      </aside>
+
+      <!-- Правая область: Живой read-only BPMN холст + Инспектор + Журнал -->
+      <section class="canvas-workspace" id="canvas-workspace">
+        <!-- 1-строчное живое пояснение над схемой + кнопки холста -->
+        <div class="canvas-topbar">
+          <div class="live-explanation" id="live-explanation" aria-live="polite">
+            <span class="live-badge" id="live-badge">Сейчас</span>
+            <span class="live-text" id="live-text">Инициализация диаграммы...</span>
+          </div>
+          <div class="canvas-tools">
+            <button type="button" class="btn-outline btn-xs" id="btn-canvas-fit" title="Показать всю схему целиком">Вместить</button>
+            <button type="button" class="btn-outline btn-xs" id="btn-canvas-zoom-in" title="Приблизить">+</button>
+            <button type="button" class="btn-outline btn-xs" id="btn-canvas-zoom-out" title="Отдалить">-</button>
+            <button type="button" class="btn-outline btn-xs" id="btn-canvas-fullscreen" title="Развернуть схему на весь экран">На весь экран</button>
+          </div>
+        </div>
+
+        <!-- Контейнер холста bpmn-js NavigatedViewer + боковая панель Инспектора -->
+        <div class="bpmn-stage" id="bpmn-stage">
+          <div class="bpmn-canvas-wrap" id="bpmn-canvas-wrap">
+            <div id="bpmn-canvas" class="bpmn-canvas" aria-label="Схема процесса BPMN 2.0 (только чтение)"></div>
+
+            <!-- Легенда статусов на холсте -->
+            <div class="canvas-legend" aria-hidden="true">
+              <span class="legend-item"><i class="swatch swatch-active"></i>Активный узел</span>
+              <span class="legend-item"><i class="swatch swatch-done"></i>Пройдено</span>
+              <span class="legend-item"><i class="swatch swatch-risk"></i>Риск R1-R6</span>
+            </div>
+          </div>
+
+          <!-- Компактный read-only Инспектор элемента (отдельная боковая панель) -->
+          <aside class="inspector-panel is-hidden" id="inspector-panel" aria-label="Инспектор элемента BPMN">
+            <div class="inspector-head">
+              <div>
+                <span class="inspector-type" id="inspector-type">Сервисная задача (Service Task)</span>
+                <h3 class="inspector-title" id="inspector-title">Название узла</h3>
+              </div>
+              <button type="button" class="inspector-close" id="btn-close-inspector" aria-label="Закрыть инспектор">&times;</button>
+            </div>
+            <div class="inspector-content" id="inspector-content">
+              <!-- Заполняется в app.js -->
+            </div>
+          </aside>
+        </div>
+
+        <!-- Компактный журнал пройденных узлов -->
+        <div class="trace-bar" aria-label="Журнал пройденных узлов">
+          <span class="trace-label">Журнал пути:</span>
+          <div class="trace-items" id="trace-items">
+            <!-- Чипы пройденных шагов -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Вкладка One-Pager (1 лист A4) и печатная версия -->
+    <main class="onepager-view is-hidden" id="onepager-view">
+      <div class="onepager-toolbar no-print">
+        <div class="onepager-toolbar-info">
+          <strong>Печатная сводка (формат 1 лист A4)</strong>
+          <span>Кликните по любой строке R1-R6 в таблице, чтобы подсветить узел на BPMN-схеме</span>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="btn-print-onepager">
+          Печать / Сохранить PDF (A4)
+        </button>
+      </div>
+
+      <article class="onepager-sheet" id="onepager-sheet">
+        <div class="op-header">
+          <div class="op-header-main">
+            <span class="op-kicker">OMG BPMN 2.0 · Управленческая сводка</span>
+            <h2 class="op-title">Покупка страхового полиса в приложении</h2>
+          </div>
+          <div class="op-meta">
+            <span class="op-badge">0 ошибок: OMG XSD · bpmnlint · Layout</span>
+            <span class="op-submeta">Базовая схема: insurance-policy-purchase.bpmn</span>
+          </div>
+        </div>
+
+        <div class="op-grid-2">
+          <section class="op-box">
+            <h3>1. Границы модели</h3>
+            <ul class="op-list">
+              <li><strong>Контур процесса:</strong> путь от нажатия кнопки «Найти» в разделе «Страховки» до оформления полиса в личном кабинете (ЛК) и отправки электронного полиса на email: веерный опрос СК (в демо 3 примера из 12 подключенных СК, в продакшене агрегатора 10-15 СК), ветка пустого списка с корректировкой параметров, параллельное ранжирование и кэширование котировок, инициация оплаты, прием подтверждения от СК и сохранение полиса в ЛК.</li>
+              <li><strong>4 пула (1 белый + 3 черных ящика):</strong> <em>Приложение (Платформа)</em> (белый пул с оркестрацией шагов, шлюзами, таймерами и хранилищами «Кэш котировок», «БД личного кабинета»); <em>Пользователь</em> (ввод и правка параметров, выбор полиса, оплата на стороне СК, переход в ЛК и email); <em>Страховые компании (СК)</em> с маркером <code>|||</code> для веерного опроса; одиночная <em>Выбранная СК</em> без <code>|||</code> для оплаты и выпуска полиса.</li>
+              <li><strong>4 конечных состояния:</strong> 1) Полис оформлен и доступен в ЛК; 2) Поиск завершен (таймаут сессии); 3) Полис не выбран (таймаут витрины); 4) Оплата не подтверждена (таймаут).</li>
+              <li><strong>Правовая роль:</strong> платформа выступает страховым агентом (<span class="nowrap">Закон РФ 4015-1</span>) или оператором финансовой платформы (211-ФЗ); стороной договора страхования выступает выбранная СК.</li>
+              <li><strong>За рамками схемы:</strong> внутренняя логика СК (андеррайтинг, эквайринг, регистрация в НСИС), дублирующая To-Be диаграмма, технические атрибуты движков (retry, circuit breaker, JSON-схемы, HTTP-коды), возвраты и расторжение полиса, а также вход в приложение и антифрод.</li>
+            </ul>
+          </section>
+
+          <section class="op-box">
+            <h3>2. Ключевые архитектурные допущения</h3>
+            <ul class="op-list">
+              <li><strong>Авторизация до поиска:</strong> пользователь уже вошел в приложение до «Найти», кэш котировок привязан к <code>user_id</code>; при анонимном поиске кэш вяжется к <code>session_id</code>, а вход обязателен перед оплатой.</li>
+              <li><strong>Синхронная инициация оплаты и фиксация оферты:</strong> заявка в выбранную СК (с <code>idempotency_key</code>) возвращает <code>payment_url</code> и <code>order_id</code> до редиректа; перед переходом к оплате клиент отмечает ознакомление с правилами страхования и КИД СК, фиксируется снапшот оферты.</li>
+              <li><strong>Возврат из оплаты без гонки:</strong> серверный back-channel webhook не может сам перенаправить браузер. Браузер возвращается со страницы СК по <code>return_url</code> на страницу статуса заказа (polling/SSE), которая переводит в ЛК сразу после сохранения полиса по подписанному webhook; шаг «Перенаправить в ЛК» обозначает именно этот переход.</li>
+              <li><strong>Таймер оплаты и сверка:</strong> прерывающий таймер завершает только синхронную сессию оформления, чтобы не оставлять зависший экземпляр; поздний webhook и сверку статуса по <code>order_id</code> докручивает отдельный асинхронный процесс сверки (reconciliation), а в боевом исполнении добавляется ветка явного отказа карты/3DS. Списание и выпуск полиса агрегированы в одно подтверждение СК, их разделение раскрыто в риске&nbsp;<code>R4</code>.</li>
+              <li><strong>Классический <code>AND (+)</code> по тексту ТЗ:</strong> ранжирование и запись в кэш показаны параллельно; в продакшене запись в кэш неблокирующая, а при промахе или сбое кэша цена берется из подписанного сервером токена котировки (HMAC/JWS с TTL) либо повторным запросом тарифа в выбранную СК.</li>
+              <li><strong>Геометрия внешних потоков:</strong> ввод карты и 3DS внутри СК свернуты в черный ящик, а email от СК пользователю проложен по правому коридору после финала процесса: так сохраняется хронология слева направо без пересечения белого пула.</li>
+              <li><strong>Чистый стандарт OMG BPMN 2.0:</strong> без расширений Camunda/Zeebe, межпуловые связи только через <code>Message Flow</code>, модель проходит 4 детерминированные проверки (0 ошибок).</li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="op-risks-section">
+          <h3>3. Продакшен- и ИБ-риски (R1-R6) <span class="op-h-note" id="op-risk-summary">4 блокера запуска (R2-R5) и 2 высоких риска (R1, R6)</span></h3>
+          <table class="op-table">
+            <thead>
+              <tr>
+                <th style="width: 23%;">Код и риск</th>
+                <th style="width: 18%;">Узел на схеме</th>
+                <th style="width: 26%;">Что ломается в продакшене</th>
+                <th style="width: 33%;">Как закрываем в архитектуре</th>
+              </tr>
+            </thead>
+            <tbody id="onepager-risks-tbody">
+              <!-- Строки рендерятся из единого источника рисков в app.js -->
+            </tbody>
+          </table>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script src="./assets/bpmn-navigated-viewer.production.min.js"></script>
+  <script src="./assets/bundle-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

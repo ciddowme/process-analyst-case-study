@@ -1,0 +1,572 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_InsurancePolicyPurchase"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_InsurancePurchase">
+    <bpmn:participant id="Participant_User" name="Пользователь" />
+    <bpmn:participant id="Participant_App" name="Приложение (Платформа)" processRef="Process_App" />
+    <bpmn:participant id="Participant_Insurers" name="Страховые компании (СК)">
+      <bpmn:participantMultiplicity minimum="2" maximum="100" />
+    </bpmn:participant>
+    <bpmn:participant id="Participant_SelectedInsurer" name="Выбранная СК" />
+
+    <bpmn:messageFlow id="MessageFlow_SearchParams" name="Параметры полиса («Найти»)" sourceRef="Participant_User" targetRef="StartEvent_SearchRequested" />
+    <bpmn:messageFlow id="MessageFlow_QuotesRequest" name="Запрос котировок" sourceRef="Activity_QueryInsurers" targetRef="Participant_Insurers" />
+    <bpmn:messageFlow id="MessageFlow_QuotesResponse" name="Ответ СК с предложениями / пустой список" sourceRef="Participant_Insurers" targetRef="Activity_QueryInsurers" />
+    <bpmn:messageFlow id="MessageFlow_EmptyNotice" name="«Страховки по вашим параметрам не найдены, попробуйте изменить условия»" sourceRef="Activity_NotifyEmpty" targetRef="Participant_User" />
+    <bpmn:messageFlow id="MessageFlow_RevisedParams" name="Обновленные параметры полиса" sourceRef="Participant_User" targetRef="Event_CatchRevisedParams" />
+    <bpmn:messageFlow id="MessageFlow_PoliciesList" name="Список полисов с описанием" sourceRef="Activity_ShowPolicies" targetRef="Participant_User" />
+    <bpmn:messageFlow id="MessageFlow_SelectPolicy" name="Выбор полиса и нажатие «Оформить»" sourceRef="Participant_User" targetRef="Activity_SelectPolicy" />
+    <bpmn:messageFlow id="MessageFlow_InitPayment" name="Данные выбранного полиса (инициация оплаты)" sourceRef="Activity_InitPayment" targetRef="Participant_SelectedInsurer" />
+    <bpmn:messageFlow id="MessageFlow_PaymentSession" name="Ссылка на оплату и ID заказа" sourceRef="Participant_SelectedInsurer" targetRef="Activity_InitPayment" />
+    <bpmn:messageFlow id="MessageFlow_RedirectPay" name="Переход на страницу оплаты СК" sourceRef="Activity_RedirectToPayment" targetRef="Participant_User" />
+    <bpmn:messageFlow id="MessageFlow_PaymentConfirmed" name="Подтверждение оплаты и данные полиса (back-channel)" sourceRef="Participant_SelectedInsurer" targetRef="Activity_ReceivePaymentConfirmation" />
+    <bpmn:messageFlow id="MessageFlow_RedirectAccount" name="Переход в авторизованный ЛК" sourceRef="Activity_RedirectToAccount" targetRef="Participant_User" />
+    <bpmn:messageFlow id="MessageFlow_PolicyEmail" name="Электронный полис (на email)" sourceRef="Participant_SelectedInsurer" targetRef="Participant_User" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_App" name="Покупка страхового полиса" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_SearchRequested" name="Получен запрос на поиск полисов">
+      <bpmn:outgoing>Flow_StartToMerge</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_SearchRequested" />
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_MergeSearch">
+      <bpmn:incoming>Flow_StartToMerge</bpmn:incoming>
+      <bpmn:incoming>Flow_RetryToMerge</bpmn:incoming>
+      <bpmn:outgoing>Flow_MergeToQuery</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Activity_QueryInsurers" name="Запросить котировки у СК">
+      <bpmn:incoming>Flow_MergeToQuery</bpmn:incoming>
+      <bpmn:outgoing>Flow_QueryToCheck</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics id="MultiInst_QueryInsurers" isSequential="false" />
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_PoliciesFound" name="Полисы найдены?">
+      <bpmn:incoming>Flow_QueryToCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_FoundNo</bpmn:outgoing>
+      <bpmn:outgoing>Flow_FoundYes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:sendTask id="Activity_NotifyEmpty" name="Вывести сообщение об отсутствии полисов">
+      <bpmn:incoming>Flow_FoundNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_NotifyToWait</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:eventBasedGateway id="Gateway_WaitUserRetry" name="Ожидание действий пользователя">
+      <bpmn:incoming>Flow_NotifyToWait</bpmn:incoming>
+      <bpmn:outgoing>Flow_WaitToCatchRetry</bpmn:outgoing>
+      <bpmn:outgoing>Flow_WaitToTimeout</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+
+    <bpmn:intermediateCatchEvent id="Event_CatchRevisedParams" name="Получены скорректированные параметры">
+      <bpmn:incoming>Flow_WaitToCatchRetry</bpmn:incoming>
+      <bpmn:outgoing>Flow_RetryToMerge</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_RevisedParams" />
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:intermediateCatchEvent id="Event_CatchSessionTimeout" name="Истек таймаут сессии">
+      <bpmn:incoming>Flow_WaitToTimeout</bpmn:incoming>
+      <bpmn:outgoing>Flow_TimeoutToEnd</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_SessionTimeout" />
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:endEvent id="EndEvent_SearchTimeout" name="Поиск завершен (таймаут сессии)">
+      <bpmn:incoming>Flow_TimeoutToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:parallelGateway id="Gateway_SplitRankCache">
+      <bpmn:incoming>Flow_FoundYes</bpmn:incoming>
+      <bpmn:outgoing>Flow_SplitToRank</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SplitToCache</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:serviceTask id="Activity_RankPolicies" name="Ранжировать список полисов">
+      <bpmn:incoming>Flow_SplitToRank</bpmn:incoming>
+      <bpmn:outgoing>Flow_RankToJoin</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Activity_CacheQuotes" name="Сохранить котировки в кэш">
+      <bpmn:incoming>Flow_SplitToCache</bpmn:incoming>
+      <bpmn:outgoing>Flow_CacheToJoin</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_WriteCache">
+        <bpmn:targetRef>DataStoreRef_QuoteCache</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+
+    <bpmn:dataStoreReference id="DataStoreRef_QuoteCache" name="Кэш котировок" dataStoreRef="DataStore_QuoteCache" />
+
+    <bpmn:parallelGateway id="Gateway_JoinRankCache">
+      <bpmn:incoming>Flow_RankToJoin</bpmn:incoming>
+      <bpmn:incoming>Flow_CacheToJoin</bpmn:incoming>
+      <bpmn:outgoing>Flow_JoinToShow</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:sendTask id="Activity_ShowPolicies" name="Вывести список полисов с описанием">
+      <bpmn:incoming>Flow_JoinToShow</bpmn:incoming>
+      <bpmn:outgoing>Flow_ShowToSelect</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:receiveTask id="Activity_SelectPolicy" name="Получить выбор полиса («Оформить»)">
+      <bpmn:incoming>Flow_ShowToSelect</bpmn:incoming>
+      <bpmn:outgoing>Flow_SelectToInitPay</bpmn:outgoing>
+    </bpmn:receiveTask>
+
+    <bpmn:boundaryEvent id="BoundaryEvent_SelectionTimeout" name="Истек срок выбора (TTL)" attachedToRef="Activity_SelectPolicy" cancelActivity="true">
+      <bpmn:outgoing>Flow_SelectTimeoutToEnd</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_SelectionTimeout" />
+    </bpmn:boundaryEvent>
+
+    <bpmn:endEvent id="EndEvent_SelectionTimeout" name="Полис не выбран (таймаут витрины)">
+      <bpmn:incoming>Flow_SelectTimeoutToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Activity_InitPayment" name="Передать заявку на оплату в СК">
+      <bpmn:incoming>Flow_SelectToInitPay</bpmn:incoming>
+      <bpmn:outgoing>Flow_InitPayToRedirect</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:sendTask id="Activity_RedirectToPayment" name="Направить на страницу оплаты СК">
+      <bpmn:incoming>Flow_InitPayToRedirect</bpmn:incoming>
+      <bpmn:outgoing>Flow_RedirectToConfirm</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:receiveTask id="Activity_ReceivePaymentConfirmation" name="Получить подтверждение оплаты от СК">
+      <bpmn:incoming>Flow_RedirectToConfirm</bpmn:incoming>
+      <bpmn:outgoing>Flow_ConfirmToSave</bpmn:outgoing>
+    </bpmn:receiveTask>
+
+    <bpmn:boundaryEvent id="BoundaryEvent_PaymentTimeout" name="Истек таймаут оплаты" attachedToRef="Activity_ReceivePaymentConfirmation" cancelActivity="true">
+      <bpmn:outgoing>Flow_PayTimeoutToEnd</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_PaymentTimeout" />
+    </bpmn:boundaryEvent>
+
+    <bpmn:endEvent id="EndEvent_PaymentTimeout" name="Оплата не подтверждена (таймаут)">
+      <bpmn:incoming>Flow_PayTimeoutToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Activity_SavePolicyToAccount" name="Сохранить полис в личном кабинете">
+      <bpmn:incoming>Flow_ConfirmToSave</bpmn:incoming>
+      <bpmn:outgoing>Flow_SaveToRedirectLK</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_WriteAccountDB">
+        <bpmn:targetRef>DataStoreRef_AccountDB</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+
+    <bpmn:dataStoreReference id="DataStoreRef_AccountDB" name="БД личного кабинета" dataStoreRef="DataStore_AccountDB" />
+
+    <bpmn:sendTask id="Activity_RedirectToAccount" name="Перенаправить в личный кабинет">
+      <bpmn:incoming>Flow_SaveToRedirectLK</bpmn:incoming>
+      <bpmn:outgoing>Flow_RedirectLKToEnd</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:endEvent id="EndEvent_PolicyPurchased" name="Полис оформлен и доступен в ЛК">
+      <bpmn:incoming>Flow_RedirectLKToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_StartToMerge" sourceRef="StartEvent_SearchRequested" targetRef="Gateway_MergeSearch" />
+    <bpmn:sequenceFlow id="Flow_RetryToMerge" sourceRef="Event_CatchRevisedParams" targetRef="Gateway_MergeSearch" />
+    <bpmn:sequenceFlow id="Flow_MergeToQuery" sourceRef="Gateway_MergeSearch" targetRef="Activity_QueryInsurers" />
+    <bpmn:sequenceFlow id="Flow_QueryToCheck" sourceRef="Activity_QueryInsurers" targetRef="Gateway_PoliciesFound" />
+    <bpmn:sequenceFlow id="Flow_FoundNo" name="Нет (пустой список)" sourceRef="Gateway_PoliciesFound" targetRef="Activity_NotifyEmpty" />
+    <bpmn:sequenceFlow id="Flow_FoundYes" name="Да (список получен)" sourceRef="Gateway_PoliciesFound" targetRef="Gateway_SplitRankCache" />
+    <bpmn:sequenceFlow id="Flow_NotifyToWait" sourceRef="Activity_NotifyEmpty" targetRef="Gateway_WaitUserRetry" />
+    <bpmn:sequenceFlow id="Flow_WaitToCatchRetry" sourceRef="Gateway_WaitUserRetry" targetRef="Event_CatchRevisedParams" />
+    <bpmn:sequenceFlow id="Flow_WaitToTimeout" sourceRef="Gateway_WaitUserRetry" targetRef="Event_CatchSessionTimeout" />
+    <bpmn:sequenceFlow id="Flow_TimeoutToEnd" sourceRef="Event_CatchSessionTimeout" targetRef="EndEvent_SearchTimeout" />
+    <bpmn:sequenceFlow id="Flow_SplitToRank" sourceRef="Gateway_SplitRankCache" targetRef="Activity_RankPolicies" />
+    <bpmn:sequenceFlow id="Flow_SplitToCache" sourceRef="Gateway_SplitRankCache" targetRef="Activity_CacheQuotes" />
+    <bpmn:sequenceFlow id="Flow_RankToJoin" sourceRef="Activity_RankPolicies" targetRef="Gateway_JoinRankCache" />
+    <bpmn:sequenceFlow id="Flow_CacheToJoin" sourceRef="Activity_CacheQuotes" targetRef="Gateway_JoinRankCache" />
+    <bpmn:sequenceFlow id="Flow_JoinToShow" sourceRef="Gateway_JoinRankCache" targetRef="Activity_ShowPolicies" />
+    <bpmn:sequenceFlow id="Flow_ShowToSelect" sourceRef="Activity_ShowPolicies" targetRef="Activity_SelectPolicy" />
+    <bpmn:sequenceFlow id="Flow_SelectTimeoutToEnd" sourceRef="BoundaryEvent_SelectionTimeout" targetRef="EndEvent_SelectionTimeout" />
+    <bpmn:sequenceFlow id="Flow_SelectToInitPay" sourceRef="Activity_SelectPolicy" targetRef="Activity_InitPayment" />
+    <bpmn:sequenceFlow id="Flow_InitPayToRedirect" sourceRef="Activity_InitPayment" targetRef="Activity_RedirectToPayment" />
+    <bpmn:sequenceFlow id="Flow_RedirectToConfirm" sourceRef="Activity_RedirectToPayment" targetRef="Activity_ReceivePaymentConfirmation" />
+    <bpmn:sequenceFlow id="Flow_PayTimeoutToEnd" sourceRef="BoundaryEvent_PaymentTimeout" targetRef="EndEvent_PaymentTimeout" />
+    <bpmn:sequenceFlow id="Flow_ConfirmToSave" sourceRef="Activity_ReceivePaymentConfirmation" targetRef="Activity_SavePolicyToAccount" />
+    <bpmn:sequenceFlow id="Flow_SaveToRedirectLK" sourceRef="Activity_SavePolicyToAccount" targetRef="Activity_RedirectToAccount" />
+    <bpmn:sequenceFlow id="Flow_RedirectLKToEnd" sourceRef="Activity_RedirectToAccount" targetRef="EndEvent_PolicyPurchased" />
+  </bpmn:process>
+
+  <bpmn:dataStore id="DataStore_QuoteCache" name="Кэш котировок" />
+  <bpmn:dataStore id="DataStore_AccountDB" name="БД личного кабинета" />
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_InsurancePurchase">
+    <bpmndi:BPMNPlane id="BPMNPlane_InsurancePurchase" bpmnElement="Collaboration_InsurancePurchase">
+      <bpmndi:BPMNShape id="Shape_Participant_User" bpmnElement="Participant_User" isHorizontal="true">
+        <dc:Bounds x="80" y="40" width="2670" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_App" bpmnElement="Participant_App" isHorizontal="true">
+        <dc:Bounds x="80" y="190" width="2440" height="500" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_Insurers" bpmnElement="Participant_Insurers" isHorizontal="true">
+        <dc:Bounds x="80" y="760" width="720" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_SelectedInsurer" bpmnElement="Participant_SelectedInsurer" isHorizontal="true">
+        <dc:Bounds x="1480" y="760" width="1270" height="70" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_StartEvent_SearchRequested" bpmnElement="StartEvent_SearchRequested">
+        <dc:Bounds x="140" y="467" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="122" y="511" width="72" height="44" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Gateway_MergeSearch" bpmnElement="Gateway_MergeSearch" isMarkerVisible="true">
+        <dc:Bounds x="285" y="460" width="50" height="50" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_QueryInsurers" bpmnElement="Activity_QueryInsurers">
+        <dc:Bounds x="390" y="445" width="130" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Gateway_PoliciesFound" bpmnElement="Gateway_PoliciesFound" isMarkerVisible="true">
+        <dc:Bounds x="695" y="460" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="680" y="517" width="80" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_NotifyEmpty" bpmnElement="Activity_NotifyEmpty">
+        <dc:Bounds x="655" y="230" width="130" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Gateway_WaitUserRetry" bpmnElement="Gateway_WaitUserRetry">
+        <dc:Bounds x="455" y="245" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="425" y="205" width="110" height="34" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Event_CatchRevisedParams" bpmnElement="Event_CatchRevisedParams">
+        <dc:Bounds x="292" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="180" y="246" width="104" height="48" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Event_CatchSessionTimeout" bpmnElement="Event_CatchSessionTimeout">
+        <dc:Bounds x="462" y="362" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="435" y="405" width="90" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_SearchTimeout" bpmnElement="EndEvent_SearchTimeout">
+        <dc:Bounds x="582" y="362" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="548" y="405" width="104" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Gateway_SplitRankCache" bpmnElement="Gateway_SplitRankCache">
+        <dc:Bounds x="835" y="460" width="50" height="50" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_RankPolicies" bpmnElement="Activity_RankPolicies">
+        <dc:Bounds x="935" y="380" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_CacheQuotes" bpmnElement="Activity_CacheQuotes">
+        <dc:Bounds x="935" y="510" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_DataStoreRef_QuoteCache" bpmnElement="DataStoreRef_QuoteCache">
+        <dc:Bounds x="1095" y="600" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1078" y="655" width="84" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Gateway_JoinRankCache" bpmnElement="Gateway_JoinRankCache">
+        <dc:Bounds x="1105" y="460" width="50" height="50" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_ShowPolicies" bpmnElement="Activity_ShowPolicies">
+        <dc:Bounds x="1210" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_SelectPolicy" bpmnElement="Activity_SelectPolicy">
+        <dc:Bounds x="1380" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_BoundaryEvent_SelectionTimeout" bpmnElement="BoundaryEvent_SelectionTimeout">
+        <dc:Bounds x="1456" y="507" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1352" y="548" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_SelectionTimeout" bpmnElement="EndEvent_SelectionTimeout">
+        <dc:Bounds x="1456" y="600" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1336" y="602" width="112" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_InitPayment" bpmnElement="Activity_InitPayment">
+        <dc:Bounds x="1550" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_RedirectToPayment" bpmnElement="Activity_RedirectToPayment">
+        <dc:Bounds x="1720" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_ReceivePaymentConfirmation" bpmnElement="Activity_ReceivePaymentConfirmation">
+        <dc:Bounds x="1890" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_BoundaryEvent_PaymentTimeout" bpmnElement="BoundaryEvent_PaymentTimeout">
+        <dc:Bounds x="1974" y="427" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1876" y="388" width="96" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_PaymentTimeout" bpmnElement="EndEvent_PaymentTimeout">
+        <dc:Bounds x="1974" y="315" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2020" y="316" width="130" height="34" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_SavePolicyToAccount" bpmnElement="Activity_SavePolicyToAccount">
+        <dc:Bounds x="2060" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_DataStoreRef_AccountDB" bpmnElement="DataStoreRef_AccountDB">
+        <dc:Bounds x="2095" y="585" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2070" y="640" width="100" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Activity_RedirectToAccount" bpmnElement="Activity_RedirectToAccount">
+        <dc:Bounds x="2230" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_PolicyPurchased" bpmnElement="EndEvent_PolicyPurchased">
+        <dc:Bounds x="2422" y="467" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2390" y="510" width="100" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_StartToMerge" bpmnElement="Flow_StartToMerge">
+        <di:waypoint x="176" y="485" />
+        <di:waypoint x="285" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_RetryToMerge" bpmnElement="Flow_RetryToMerge">
+        <di:waypoint x="310" y="288" />
+        <di:waypoint x="310" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_MergeToQuery" bpmnElement="Flow_MergeToQuery">
+        <di:waypoint x="335" y="485" />
+        <di:waypoint x="390" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_QueryToCheck" bpmnElement="Flow_QueryToCheck">
+        <di:waypoint x="520" y="485" />
+        <di:waypoint x="695" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_FoundNo" bpmnElement="Flow_FoundNo">
+        <di:waypoint x="720" y="460" />
+        <di:waypoint x="720" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="728" y="371" width="84" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_FoundYes" bpmnElement="Flow_FoundYes">
+        <di:waypoint x="745" y="485" />
+        <di:waypoint x="835" y="485" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="752" y="451" width="76" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_NotifyToWait" bpmnElement="Flow_NotifyToWait">
+        <di:waypoint x="655" y="270" />
+        <di:waypoint x="505" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WaitToCatchRetry" bpmnElement="Flow_WaitToCatchRetry">
+        <di:waypoint x="455" y="270" />
+        <di:waypoint x="328" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WaitToTimeout" bpmnElement="Flow_WaitToTimeout">
+        <di:waypoint x="480" y="295" />
+        <di:waypoint x="480" y="362" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_TimeoutToEnd" bpmnElement="Flow_TimeoutToEnd">
+        <di:waypoint x="498" y="380" />
+        <di:waypoint x="582" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_SplitToRank" bpmnElement="Flow_SplitToRank">
+        <di:waypoint x="860" y="460" />
+        <di:waypoint x="860" y="420" />
+        <di:waypoint x="935" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_SplitToCache" bpmnElement="Flow_SplitToCache">
+        <di:waypoint x="860" y="510" />
+        <di:waypoint x="860" y="550" />
+        <di:waypoint x="935" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_RankToJoin" bpmnElement="Flow_RankToJoin">
+        <di:waypoint x="1055" y="420" />
+        <di:waypoint x="1130" y="420" />
+        <di:waypoint x="1130" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_CacheToJoin" bpmnElement="Flow_CacheToJoin">
+        <di:waypoint x="1055" y="550" />
+        <di:waypoint x="1130" y="550" />
+        <di:waypoint x="1130" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_WriteCache" bpmnElement="DataAssoc_WriteCache">
+        <di:waypoint x="995" y="590" />
+        <di:waypoint x="995" y="625" />
+        <di:waypoint x="1095" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_JoinToShow" bpmnElement="Flow_JoinToShow">
+        <di:waypoint x="1155" y="485" />
+        <di:waypoint x="1210" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_ShowToSelect" bpmnElement="Flow_ShowToSelect">
+        <di:waypoint x="1330" y="485" />
+        <di:waypoint x="1380" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_SelectTimeoutToEnd" bpmnElement="Flow_SelectTimeoutToEnd">
+        <di:waypoint x="1474" y="543" />
+        <di:waypoint x="1474" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_SelectToInitPay" bpmnElement="Flow_SelectToInitPay">
+        <di:waypoint x="1500" y="485" />
+        <di:waypoint x="1550" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_InitPayToRedirect" bpmnElement="Flow_InitPayToRedirect">
+        <di:waypoint x="1670" y="485" />
+        <di:waypoint x="1720" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_RedirectToConfirm" bpmnElement="Flow_RedirectToConfirm">
+        <di:waypoint x="1840" y="485" />
+        <di:waypoint x="1890" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_PayTimeoutToEnd" bpmnElement="Flow_PayTimeoutToEnd">
+        <di:waypoint x="1992" y="427" />
+        <di:waypoint x="1992" y="351" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_ConfirmToSave" bpmnElement="Flow_ConfirmToSave">
+        <di:waypoint x="2010" y="485" />
+        <di:waypoint x="2060" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_WriteAccountDB" bpmnElement="DataAssoc_WriteAccountDB">
+        <di:waypoint x="2120" y="525" />
+        <di:waypoint x="2120" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_SaveToRedirectLK" bpmnElement="Flow_SaveToRedirectLK">
+        <di:waypoint x="2180" y="485" />
+        <di:waypoint x="2230" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_RedirectLKToEnd" bpmnElement="Flow_RedirectLKToEnd">
+        <di:waypoint x="2350" y="485" />
+        <di:waypoint x="2422" y="485" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_SearchParams" bpmnElement="MessageFlow_SearchParams">
+        <di:waypoint x="158" y="110" />
+        <di:waypoint x="158" y="467" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="166" y="132" width="100" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_QuotesRequest" bpmnElement="MessageFlow_QuotesRequest">
+        <di:waypoint x="420" y="525" />
+        <di:waypoint x="420" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="328" y="704" width="84" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_QuotesResponse" bpmnElement="MessageFlow_QuotesResponse">
+        <di:waypoint x="490" y="760" />
+        <di:waypoint x="490" y="525" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="498" y="702" width="155" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_EmptyNotice" bpmnElement="MessageFlow_EmptyNotice">
+        <di:waypoint x="720" y="230" />
+        <di:waypoint x="720" y="110" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="728" y="124" width="205" height="50" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_RevisedParams" bpmnElement="MessageFlow_RevisedParams">
+        <di:waypoint x="310" y="110" />
+        <di:waypoint x="310" y="252" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="318" y="132" width="110" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_PoliciesList" bpmnElement="MessageFlow_PoliciesList">
+        <di:waypoint x="1270" y="445" />
+        <di:waypoint x="1270" y="110" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1278" y="132" width="116" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_SelectPolicy" bpmnElement="MessageFlow_SelectPolicy">
+        <di:waypoint x="1440" y="110" />
+        <di:waypoint x="1440" y="445" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1448" y="132" width="120" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_InitPayment" bpmnElement="MessageFlow_InitPayment">
+        <di:waypoint x="1585" y="525" />
+        <di:waypoint x="1585" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1445" y="702" width="132" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_PaymentSession" bpmnElement="MessageFlow_PaymentSession">
+        <di:waypoint x="1635" y="760" />
+        <di:waypoint x="1635" y="525" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1643" y="704" width="120" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_RedirectPay" bpmnElement="MessageFlow_RedirectPay">
+        <di:waypoint x="1780" y="445" />
+        <di:waypoint x="1780" y="110" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1788" y="132" width="120" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_PaymentConfirmed" bpmnElement="MessageFlow_PaymentConfirmed">
+        <di:waypoint x="1950" y="760" />
+        <di:waypoint x="1950" y="525" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1958" y="700" width="180" height="44" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_RedirectAccount" bpmnElement="MessageFlow_RedirectAccount">
+        <di:waypoint x="2290" y="445" />
+        <di:waypoint x="2290" y="110" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2298" y="132" width="116" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_PolicyEmail" bpmnElement="MessageFlow_PolicyEmail">
+        <di:waypoint x="2635" y="760" />
+        <di:waypoint x="2635" y="110" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2643" y="400" width="96" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
