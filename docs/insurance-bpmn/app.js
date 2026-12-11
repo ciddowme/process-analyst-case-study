@@ -2277,19 +2277,21 @@
       tipEl.setAttribute('aria-hidden', 'true');
     }
 
-    document.querySelectorAll('.help-tip-btn[data-help-tip]').forEach((btn) => {
+    document.querySelectorAll('[data-help-tip]').forEach((btn) => {
       btn.addEventListener('mouseenter', () => positionAndShow(btn));
       btn.addEventListener('mouseleave', () => hideTooltip(btn));
       btn.addEventListener('focus', () => positionAndShow(btn));
       btn.addEventListener('blur', () => hideTooltip(btn));
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (activeBtn === btn && tipEl.classList.contains('is-visible')) {
-          hideTooltip(btn);
-        } else {
-          positionAndShow(btn);
-        }
-      });
+      if (!btn.matches('a')) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (activeBtn === btn && tipEl.classList.contains('is-visible')) {
+            hideTooltip(btn);
+          } else {
+            positionAndShow(btn);
+          }
+        });
+      }
     });
 
     document.addEventListener('scroll', () => hideTooltip(), true);

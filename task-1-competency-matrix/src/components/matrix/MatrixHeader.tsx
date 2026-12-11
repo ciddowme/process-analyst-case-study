@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Download,
   FileText,
   HelpCircle,
@@ -154,13 +155,29 @@ export function MatrixHeader({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         {/* Top row: clean typographic identity + segmented role switch + quiet ghost utilities */}
         <div className="flex flex-col gap-2 py-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className="text-[15px] font-semibold tracking-[-0.015em] text-[#111827] sm:text-base">
-              Тестовое задание · Процессный аналитик Senior
-            </h1>
-            <span className="text-xs text-[#6B7280]">
-              Матрица компетенций команды процессного анализа · Синтетические данные - 10 аналитиков
-            </span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a
+                  href="../"
+                  data-testid="back-to-hub-link"
+                  aria-label="На главную к списку заданий"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] text-[#3F3F46] select-none transition-colors hover:border-[#A1A1AA] hover:bg-[#F4F4F5] hover:text-[#18181B] focus-visible:ring-2 focus-visible:ring-[#18181B]/25 focus-visible:outline-none active:scale-[0.97]"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent>На главную к списку заданий</TooltipContent>
+            </Tooltip>
+
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h1 className="text-[15px] font-semibold tracking-[-0.015em] text-[#111827] sm:text-base">
+                Тестовое задание · Процессный аналитик Senior
+              </h1>
+              <span className="text-xs text-[#6B7280]">
+                Матрица компетенций команды процессного анализа · Синтетические данные - 10 аналитиков
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 lg:flex-nowrap">

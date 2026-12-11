@@ -6,13 +6,24 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none';" />
   <title>Покупка страхового полиса (OMG BPMN 2.0) - Интерактивный симулятор</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=58" />
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <!-- Компактная однострочная светлая шапка -->
     <header class="app-header no-print">
       <div class="header-left">
+        <a
+          href="../"
+          class="back-home-btn"
+          id="btn-back-home"
+          aria-label="На главную к списку заданий"
+          data-help-tip="На главную к списку заданий"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M12.5 8H3.5M7.5 4L3.5 8L7.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
         <div class="header-titles">
           <h1 class="header-title">Тестовое задание · Процессный аналитик Senior</h1>
           <p class="header-subtitle">Покупка страхового полиса (OMG BPMN 2.0)</p>
@@ -293,7 +304,7 @@
   <div id="global-help-tooltip" class="global-help-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="./assets/bpmn-navigated-viewer.production.min.js"></script>
-  <script src="./assets/bundle-data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./assets/bundle-data.js?v=58"></script>
+  <script src="./app.js?v=58"></script>
 </body>
 </html>
