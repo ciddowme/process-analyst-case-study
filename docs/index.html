@@ -112,6 +112,13 @@
         color: var(--text-muted);
       }
 
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
       .header-link {
         font-size: 13.5px;
         font-weight: 500;
@@ -304,14 +311,23 @@
           <h1>Тестовое задание</h1>
           <p class="author">Данил Бурлуцкий · 2026</p>
         </div>
-        <a
-          class="header-link"
-          href="https://github.com/ciddowme/process-analyst-case-study"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub
-        </a>
+        <div class="header-actions">
+          <a
+            class="header-link"
+            href="./artifacts/Danil_Burlutskiy_Process_Analyst_Senior.zip"
+            download
+          >
+            Скачать архив (.zip)
+          </a>
+          <a
+            class="header-link"
+            href="https://github.com/ciddowme/process-analyst-case-study"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
       </header>
 
       <section class="tasks-grid" aria-label="Решения заданий">

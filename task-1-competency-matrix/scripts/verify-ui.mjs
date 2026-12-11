@@ -827,7 +827,7 @@ async function main() {
     assert(
       aiLogText.includes("1. Решения аналитика и ограничения") &&
         aiLogText.includes("2. Какие автопроверки держали качество") &&
-        aiLogText.includes("3. Четыре реальные ошибки ИИ") &&
+        aiLogText.includes("3. Пять реальных ошибок ИИ") &&
         aiLogText.includes("4. Итоговый маршрут по этапам") &&
         aiLogText.includes("во вкладках") &&
         !aiLogText.includes("в вкладках") &&
