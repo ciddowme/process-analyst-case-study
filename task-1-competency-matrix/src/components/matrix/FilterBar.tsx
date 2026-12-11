@@ -290,7 +290,8 @@ export function FilterBar({
                   )}
                 >
                   <ShieldAlert className="size-3" />
-                  Риски BF
+                  <span>Риски BF</span>
+                  <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
                 </button>
               </TooltipTrigger>
               <TooltipContent>
@@ -312,7 +313,8 @@ export function FilterBar({
                   )}
                 >
                   <AlertTriangle className="size-3" />
-                  Уход Lead
+                  <span>Уход Lead</span>
+                  <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
                 </button>
               </TooltipTrigger>
               <TooltipContent>
@@ -363,7 +365,7 @@ export function FilterBar({
             <button
               type="button"
               data-testid="bars-legend-trigger"
-              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-[#6B7280] transition-colors hover:bg-[#F4F4F5] hover:text-[#111827]"
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F4F4F5] hover:text-[#111827]"
             >
               <HelpCircle className="size-3.5" />
               Шкала 0-4
