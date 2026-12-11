@@ -304,7 +304,9 @@ export function HeatmapMatrix({
                                   </span>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  Bus Factor (фактор незаменимости) = {carriersCount}: в команде только {carriersCount} человек с уровнем 3+. Если уйдет или заболеет, навык некому подстраховать.
+                                  {carriersCount === 0
+                                    ? "Bus Factor = 0: в активном составе не осталось ни одного носителя уровня 3+. Компетенция полностью без подстраховки."
+                                    : `Bus Factor (фактор незаменимости) = ${carriersCount}: в команде только ${carriersCount} человек с уровнем 3+. Если уйдет или заболеет, навык некому подстраховать.`}
                                 </TooltipContent>
                               </Tooltip>
                             ) : (

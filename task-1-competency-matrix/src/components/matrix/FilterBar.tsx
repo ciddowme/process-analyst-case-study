@@ -431,10 +431,10 @@ export function FilterBar({
               </div>
               <div className="mt-2.5 flex flex-col gap-1 border-t border-[#F3F4F6] pt-2 text-[11px] text-[#4B5563]">
                 <div>
-                  <strong className="text-[#111827]">BF: 1</strong> — риск незаменимости: уровень 3+ по компетенции есть только у 1 человека.
+                  <strong className="text-[#111827]">BF: 1:</strong> риск незаменимости: уровень 3+ по компетенции есть только у 1 человека.
                 </div>
                 <div>
-                  <strong className="text-[#111827]">AI &gt;180д / Баз. &gt;365д</strong> — пора обновить оценку AI-инструментов или годовую калибровку.
+                  <strong className="text-[#111827]">AI &gt;180д / Баз. &gt;365д:</strong> пора обновить оценку AI-инструментов или годовую калибровку.
                 </div>
               </div>
               <div className="mt-2 text-[#6B7280]">
