@@ -1,9 +1,9 @@
 import type { Score } from "@/domain/schema";
 
 export const LEVEL_BADGE_STYLES: Record<Score, string> = {
-  0: "bg-[#F4F4F2] text-[#4A4A46] border border-dashed border-[#C7C7C2]",
-  1: "bg-[#E8EFF7] text-[#1E3A5F] border border-[#D4E1F0]",
-  2: "bg-[#C9DDF2] text-[#132B4A] border border-[#B0CCE9]",
-  3: "bg-[#2C5985] text-[#FFFFFF] border border-[#244A70]",
-  4: "bg-[#16324F] text-[#FFFFFF] border border-[#0F2338]",
+  0: "bg-[#FAFAFA] text-[#6B7280] border border-dashed border-[#D1D5DB]",
+  1: "bg-[#F3F6FA] text-[#334155] border border-[#E2E8F0]",
+  2: "bg-[#DCE8F7] text-[#1E3A5F] border border-[#C2D6EE]",
+  3: "bg-[#255384] text-[#FFFFFF] border border-[#1E446D]",
+  4: "bg-[#112A46] text-[#FFFFFF] border border-[#0B1E33]",
 };

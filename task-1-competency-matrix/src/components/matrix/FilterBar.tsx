@@ -1,5 +1,10 @@
-import { Search } from "lucide-react";
+import { AlertTriangle, FileText, Filter, HelpCircle, Search, ShieldAlert } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -9,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { LEVEL_BADGE_STYLES } from "./scoreStyles";
 import type {
   Category,
   CategoryId,
@@ -18,20 +25,45 @@ import type {
   GapFilter,
   Grade,
   MatrixFilterState,
+  Score,
 } from "@/domain/schema";
 
 interface FilterBarProps {
   filterState: MatrixFilterState;
   categories: readonly Category[];
   competencies: readonly Competency[];
+  shownEmployeesCount: number;
+  totalEmployeesCount: number;
+  shownCompetenciesCount: number;
+  totalCompetenciesCount: number;
   onChange: (patch: Partial<MatrixFilterState>) => void;
+  onShowBusFactorRisks: () => void;
+  onRunStressTest: () => void;
+  onToggleEmployeeGaps: () => void;
+  onOpenMyCard: () => void;
 }
+
+const LEGEND_ITEMS: Array<{ score: Score; label: string }> = [
+  { score: 0, label: "0 Нет опыта" },
+  { score: 1, label: "1 Базовый" },
+  { score: 2, label: "2 Практик" },
+  { score: 3, label: "3 Продвинутый" },
+  { score: 4, label: "4 Эксперт" },
+];
 
 export function FilterBar({
   filterState,
   categories,
   competencies,
+  shownEmployeesCount,
+  totalEmployeesCount,
+  shownCompetenciesCount,
+  totalCompetenciesCount,
   onChange,
+  onShowBusFactorRisks,
+  onRunStressTest,
+  onToggleEmployeeGaps,
+  onOpenMyCard,
 }: FilterBarProps) {
   const isManager = filterState.roleMode === "manager";
   const competenciesForSelect = competencies.filter((c) => {
@@ -47,175 +79,324 @@ export function FilterBar({
     return true;
   });
 
+  const isBusFactorPreset =
+    isManager &&
+    filterState.activeTrigger === "bus_factor" &&
+    filterState.excludedEmployeeIds.length === 0;
+  const isStressTestPreset =
+    isManager &&
+    filterState.excludedEmployeeIds.length === 1 &&
+    filterState.excludedEmployeeIds[0] === "e01";
+  const isEmployeeGapsActive = !isManager && filterState.gapFilter === "with_gap";
+
   return (
     <section
-      aria-label="Фильтры матрицы"
-      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E5E5E3] bg-white px-3 py-1.5"
+      aria-label="Фильтры и панель инструментов матрицы"
+      className="flex flex-wrap items-center justify-between gap-2 py-1.5"
     >
-      {isManager && (
-        <div className="relative w-full shrink-0 sm:w-[230px]">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#52524E]" />
-          <Input
-            type="search"
-            value={filterState.search}
-            onChange={(e) => onChange({ search: e.target.value })}
-            placeholder="Поиск по ФИО или роли"
-            aria-label="Поиск по сотруднику"
-            data-testid="filter-search"
-            className="h-8 border-[#E5E5E3] bg-white pr-2 pl-8 text-xs text-[#1D1D1B] placeholder:text-[#52524E]"
-          />
-        </div>
-      )}
+      {/* Left: flat Linear-style compact filter controls */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {isManager && (
+          <div className="relative w-full shrink-0 sm:w-[228px]">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+            <Input
+              type="search"
+              value={filterState.search}
+              onChange={(e) => onChange({ search: e.target.value })}
+              placeholder="Поиск по ФИО или роли"
+              aria-label="Поиск по сотруднику"
+              data-testid="filter-search"
+              className="h-7 border-[#E5E7EB] bg-[#FAFAFA] pr-2 pl-8 text-xs text-[#111827] transition-colors placeholder:text-[#9CA3AF] focus-visible:bg-white"
+            />
+          </div>
+        )}
 
-      {isManager && (
+        {isManager && (
+          <Select
+            value={filterState.grade}
+            onValueChange={(value) => onChange({ grade: value as "all" | Grade })}
+          >
+            <SelectTrigger
+              size="sm"
+              aria-label="Фильтр по грейду"
+              data-testid="filter-grade"
+              className="h-7 min-w-[108px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+            >
+              <SelectValue placeholder="Грейд" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Грейд</SelectLabel>
+                <SelectItem value="all">Все грейды</SelectItem>
+                <SelectItem value="Middle">Middle</SelectItem>
+                <SelectItem value="Senior">Senior</SelectItem>
+                <SelectItem value="Lead">Lead</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        )}
+
         <Select
-          value={filterState.grade}
-          onValueChange={(value) => onChange({ grade: value as "all" | Grade })}
+          value={filterState.categoryId}
+          onValueChange={(value) => {
+            const nextCat = value as "all" | CategoryId;
+            const keepCompetency =
+              nextCat === "all" ||
+              filterState.competencyId === "all" ||
+              competencies.some(
+                (c) => c.id === filterState.competencyId && c.categoryId === nextCat
+              );
+            onChange({
+              categoryId: nextCat,
+              competencyId: keepCompetency ? filterState.competencyId : "all",
+            });
+          }}
         >
           <SelectTrigger
             size="sm"
-            aria-label="Фильтр по грейду"
-            data-testid="filter-grade"
-            className="h-8 min-w-[130px] border-[#E5E5E3] bg-white text-xs text-[#1D1D1B]"
+            aria-label="Фильтр по категории"
+            data-testid="filter-category"
+            className="h-7 min-w-[132px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
           >
-            <SelectValue placeholder="Грейд" />
+            <SelectValue placeholder="Категория" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>Грейд</SelectLabel>
-              <SelectItem value="all">Все грейды</SelectItem>
-              <SelectItem value="Middle">Middle</SelectItem>
-              <SelectItem value="Senior">Senior</SelectItem>
-              <SelectItem value="Lead">Lead</SelectItem>
+              <SelectLabel>Категория</SelectLabel>
+              <SelectItem value="all">Все категории</SelectItem>
+              {categories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id}>
+                  {cat.name}
+                </SelectItem>
+              ))}
             </SelectGroup>
           </SelectContent>
         </Select>
-      )}
 
-      <Select
-        value={filterState.categoryId}
-        onValueChange={(value) => {
-          const nextCat = value as "all" | CategoryId;
-          const keepCompetency =
-            nextCat === "all" ||
-            filterState.competencyId === "all" ||
-            competencies.some(
-              (c) => c.id === filterState.competencyId && c.categoryId === nextCat
-            );
-          onChange({
-            categoryId: nextCat,
-            competencyId: keepCompetency ? filterState.competencyId : "all",
-          });
-        }}
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label="Фильтр по категории"
-          data-testid="filter-category"
-          className="h-8 min-w-[175px] border-[#E5E5E3] bg-white text-xs text-[#1D1D1B]"
+        {isManager && (
+          <>
+            <Select
+              value={filterState.competencyId}
+              onValueChange={(value) =>
+                onChange({ competencyId: value as "all" | CompetencyId })
+              }
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label="Фильтр по компетенции"
+                data-testid="filter-competency"
+                className="h-7 min-w-[148px] max-w-[215px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+              >
+                <SelectValue placeholder="Компетенция" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>Компетенция</SelectLabel>
+                  <SelectItem value="all">Все компетенции</SelectItem>
+                  {competenciesForSelect.map((comp) => (
+                    <SelectItem key={comp.id} value={comp.id}>
+                      {comp.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={filterState.criticality}
+              onValueChange={(value) => {
+                const nextCrit = value as "all" | Criticality;
+                const keepCompetency =
+                  nextCrit === "all" ||
+                  filterState.competencyId === "all" ||
+                  competencies.some(
+                    (c) =>
+                      c.id === filterState.competencyId &&
+                      c.criticality === nextCrit
+                  );
+                onChange({
+                  criticality: nextCrit,
+                  competencyId: keepCompetency ? filterState.competencyId : "all",
+                });
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label="Фильтр по критичности"
+                data-testid="filter-criticality"
+                className="h-7 min-w-[132px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+              >
+                <SelectValue placeholder="Критичность" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>Критичность</SelectLabel>
+                  <SelectItem value="all">Любая критичность</SelectItem>
+                  <SelectItem value="core">Ядро (10)</SelectItem>
+                  <SelectItem value="specialization">Специализация (2)</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </>
+        )}
+
+        <Select
+          value={filterState.gapFilter}
+          onValueChange={(value) =>
+            onChange({ gapFilter: value as GapFilter })
+          }
         >
-          <SelectValue placeholder="Категория" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Категория</SelectLabel>
-            <SelectItem value="all">Все категории</SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat.id} value={cat.id}>
-                {cat.name}
+          <SelectTrigger
+            size="sm"
+            aria-label="Фильтр по разрыву"
+            data-testid="filter-gap"
+            className="h-7 min-w-[128px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+          >
+            <SelectValue placeholder="Разрыв" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Разрыв к цели</SelectLabel>
+              <SelectItem value="all">Все оценки</SelectItem>
+              <SelectItem value="with_gap">Есть разрыв (&gt;= 1)</SelectItem>
+              <SelectItem value="critical_gap">
+                Критический Gap &gt;= 2 по Ядру
               </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Select
-        value={filterState.competencyId}
-        onValueChange={(value) =>
-          onChange({ competencyId: value as "all" | CompetencyId })
-        }
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label="Фильтр по компетенции"
-          data-testid="filter-competency"
-          className="h-8 min-w-[200px] max-w-[280px] border-[#E5E5E3] bg-white text-xs text-[#1D1D1B]"
-        >
-          <SelectValue placeholder="Компетенция" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Компетенция</SelectLabel>
-            <SelectItem value="all">Все компетенции</SelectItem>
-            {competenciesForSelect.map((comp) => (
-              <SelectItem key={comp.id} value={comp.id}>
-                {comp.name}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+      {/* Right: quiet scenario shortcuts + live counter + progressive disclosure BARS legend */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {isManager ? (
+          <>
+            <button
+              type="button"
+              data-testid="preset-bus-factor"
+              onClick={onShowBusFactorRisks}
+              className={cn(
+                "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                isBusFactorPreset
+                  ? "border-[#111827] bg-[#111827] text-white"
+                  : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
+              )}
+            >
+              <ShieldAlert className="size-3" />
+              Риски BF
+            </button>
 
-      <Select
-        value={filterState.criticality}
-        onValueChange={(value) => {
-          const nextCrit = value as "all" | Criticality;
-          const keepCompetency =
-            nextCrit === "all" ||
-            filterState.competencyId === "all" ||
-            competencies.some(
-              (c) =>
-                c.id === filterState.competencyId && c.criticality === nextCrit
-            );
-          onChange({
-            criticality: nextCrit,
-            competencyId: keepCompetency ? filterState.competencyId : "all",
-          });
-        }}
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label="Фильтр по критичности"
-          data-testid="filter-criticality"
-          className="h-8 min-w-[155px] border-[#E5E5E3] bg-white text-xs text-[#1D1D1B]"
-        >
-          <SelectValue placeholder="Критичность" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Критичность</SelectLabel>
-            <SelectItem value="all">Любая критичность</SelectItem>
-            <SelectItem value="core">Ядро (10)</SelectItem>
-            <SelectItem value="specialization">Специализация (2)</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+            <button
+              type="button"
+              data-testid="preset-stress-test"
+              onClick={onRunStressTest}
+              className={cn(
+                "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                isStressTestPreset
+                  ? "border-[#B45309] bg-[#FEF3C7] text-[#78350F]"
+                  : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
+              )}
+            >
+              <AlertTriangle className="size-3" />
+              Уход Lead
+            </button>
 
-      <Select
-        value={filterState.gapFilter}
-        onValueChange={(value) =>
-          onChange({ gapFilter: value as GapFilter })
-        }
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label="Фильтр по разрыву"
-          data-testid="filter-gap"
-          className="h-8 min-w-[180px] border-[#E5E5E3] bg-white text-xs text-[#1D1D1B]"
-        >
-          <SelectValue placeholder="Разрыв" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Разрыв к цели</SelectLabel>
-            <SelectItem value="all">Все оценки</SelectItem>
-            <SelectItem value="with_gap">Есть разрыв (&gt;= 1)</SelectItem>
-            <SelectItem value="critical_gap">
-              Критический Gap &gt;= 2 по Ядру
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+            <span
+              data-testid="matrix-shown-counter"
+              className="px-1.5 text-[11px] text-[#6B7280] tabular-nums"
+              title="Верхние триггеры считаются по всему активному составу"
+            >
+              {shownEmployeesCount} из {totalEmployeesCount} · {shownCompetenciesCount} из{" "}
+              {totalCompetenciesCount}
+            </span>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              data-testid="preset-my-gaps"
+              onClick={onToggleEmployeeGaps}
+              className={cn(
+                "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                isEmployeeGapsActive
+                  ? "border-[#111827] bg-[#111827] text-white"
+                  : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
+              )}
+            >
+              <Filter className="size-3" />
+              {isEmployeeGapsActive ? "Все навыки" : "Мои разрывы"}
+            </button>
+
+            <button
+              type="button"
+              data-testid="preset-my-card"
+              onClick={onOpenMyCard}
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2 text-xs font-medium text-[#4B5563] transition-colors duration-150 hover:bg-[#F4F4F5] hover:text-[#111827] active:scale-[0.98]"
+            >
+              <FileText className="size-3" />
+              Моя карточка 1-on-1
+            </button>
+          </>
+        )}
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              data-testid="bars-legend-trigger"
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-[#6B7280] transition-colors hover:bg-[#F4F4F5] hover:text-[#111827]"
+            >
+              <HelpCircle className="size-3.5" />
+              Шкала 0-4
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-[360px] text-xs">
+            <div className="font-semibold text-[#111827]">
+              Поведенческая шкала BARS (0-4)
+            </div>
+            <div className="mt-2.5 flex flex-col gap-1.5">
+              {LEGEND_ITEMS.map((item) => (
+                <div key={item.score} className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold tabular-nums",
+                      LEVEL_BADGE_STYLES[item.score]
+                    )}
+                  >
+                    {item.score}
+                  </span>
+                  <span className="text-[#374151]">{item.label.slice(2)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 border-t border-[#EAEAEA] pt-2.5 text-[11px] leading-relaxed text-[#4B5563]">
+              <div>
+                <strong className="text-[#111827]">Софт-компетенции 1-4:</strong>{" "}
+                масштаб влияния от личной задачи через команду и рабочие группы к
+                уровню компании.
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center rounded border border-[#D97706] bg-[#FEF3C7] px-1 text-[10px] font-semibold text-[#78350F]">
+                    -1
+                  </span>
+                  <span>разрыв 1 ступень</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center rounded border border-[#B91C1C] bg-[#FEE2E2] px-1 text-[10px] font-bold text-[#7F1D1D]">
+                    -2
+                  </span>
+                  <span>критический разрыв Ядра (≥ 2)</span>
+                </span>
+              </div>
+              <div className="mt-2 text-[#6B7280]">
+                Верхние триггеры всегда считаются по всему активному составу команды.
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
     </section>
   );
 }

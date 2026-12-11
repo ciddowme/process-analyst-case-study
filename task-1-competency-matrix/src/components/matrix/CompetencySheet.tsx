@@ -51,7 +51,6 @@ export function CompetencySheet({
     (c) => c.id === competency.categoryId
   );
 
-  // Active roster depends on RBAC mode: in employee mode always full team without exclusions
   const excludedSet =
     view.roleMode === "manager"
       ? new Set(view.effectiveExcludedIds)
@@ -67,7 +66,6 @@ export function CompetencySheet({
       return diff !== 0 ? diff : a.name.localeCompare(b.name, "ru");
     });
 
-  // Level 2 backup candidates are manager-only to avoid exposing individual peer scores < 3
   const level2Candidates =
     view.roleMode === "manager"
       ? activeEmployees
@@ -90,92 +88,73 @@ export function CompetencySheet({
         data-testid="competency-sheet"
         className="w-full overflow-y-auto bg-white p-0 sm:w-[500px] sm:max-w-[500px] data-[side=right]:sm:max-w-[500px]"
       >
-        <SheetHeader className="border-b border-[#E5E5E3] bg-[#F7F7F6] px-5 py-4 pr-12">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant="outline"
-              className="border-[#E5E5E3] bg-white text-xs text-[#4A4A46]"
-            >
-              {category?.name}
-            </Badge>
-            <Badge
-              className={cn(
-                "text-xs",
+        <SheetHeader className="border-b border-[#EAEAEA] bg-white px-5 py-4 pr-12">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#6B7280]">
+            <span>{category?.name}</span>
+            <span>·</span>
+            <span
+              className={
                 competency.criticality === "core"
-                  ? "border border-[#E5E5E3] bg-white text-[#1D1D1B] hover:bg-white"
-                  : "border border-[#B0CCE9] bg-[#E8EFF7] text-[#132B4A] hover:bg-[#E8EFF7]"
-              )}
+                  ? "text-[#111827]"
+                  : "text-[#255384]"
+              }
             >
               {competency.criticality === "core" ? "Ядро" : "Специализация"}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="border-[#E5E5E3] bg-white text-xs text-[#4A4A46]"
-            >
-              TTL: {competency.ttlMonths} мес.
-            </Badge>
+            </span>
+            <span>·</span>
+            <span>TTL {competency.ttlMonths} мес.</span>
           </div>
 
-          <SheetTitle className="mt-1 text-lg font-semibold text-[#1D1D1B]">
+          <SheetTitle className="mt-1 text-lg font-semibold tracking-tight text-[#111827]">
             {competency.name}
           </SheetTitle>
 
-          <SheetDescription className="text-xs text-[#4A4A46]">
-            Целевые уровни: Middle {competency.targets.Middle} · Senior{" "}
+          <SheetDescription className="text-xs text-[#4B5563] tabular-nums">
+            Цели: Middle {competency.targets.Middle} · Senior{" "}
             {competency.targets.Senior} · Lead {competency.targets.Lead}
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex flex-col gap-5 p-5">
           {/* Vacancy traceability and verifiable artifacts */}
-          <section className="flex flex-col gap-2.5 rounded-lg border border-[#E5E5E3] bg-white p-3.5 text-xs">
+          <section className="flex flex-col gap-3 border-b border-[#EAEAEA] pb-4 text-xs">
             <div>
-              <h3 className="font-semibold text-[#1D1D1B]">
+              <h3 className="font-semibold text-[#111827]">
                 Трассировка к вакансии
               </h3>
-              <p className="mt-1 leading-relaxed text-[#4A4A46]">
+              <p className="mt-1 leading-relaxed text-[#4B5563]">
                 {competency.vacancyTraceability}
               </p>
             </div>
 
-            <div className="border-t border-[#E5E5E3] pt-2.5">
-              <h3 className="flex items-center gap-1.5 font-semibold text-[#1D1D1B]">
-                <FileCheck2 className="size-3.5 text-[#2C5985]" />
-                Проверяемые артефакты для подтверждения уровня 2-4
+            <div className="pt-1">
+              <h3 className="flex items-center gap-1.5 font-semibold text-[#111827]">
+                <FileCheck2 className="size-3.5 text-[#6B7280]" />
+                Проверяемые артефакты для уровня 2-4
               </h3>
-              <p className="mt-1 leading-relaxed text-[#4A4A46]">
+              <p className="mt-1 leading-relaxed text-[#4B5563]">
                 {competency.verifiableArtifacts}
               </p>
-              <div className="mt-2 rounded border border-[#E5E5E3] bg-[#F7F7F6] px-2.5 py-2 text-[11px] leading-relaxed text-[#4A4A46]">
-                <span className="font-semibold text-[#1D1D1B]">
-                  Граница уровней:
-                </span>{" "}
-                <strong>2</strong> - типовые задачи своего участка;{" "}
-                <strong>3</strong> - автономные сквозные задачи;{" "}
-                <strong>4</strong> - стандарты практики и сложные кросс-блоковые
-                кейсы. Участие носителей уровня 3 в парном обмене опытом и
-                кросс-ревью добровольно.
-              </div>
             </div>
           </section>
 
-          {/* Behavioral BARS 0-4 scale for this competency */}
+          {/* Behavioral BARS 0-4 scale */}
           <section
             aria-label="Поведенческая шкала BARS 0-4"
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-2.5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#1D1D1B]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#111827]">
                 Поведенческая шкала BARS (0-4)
               </h3>
-              <span className="text-[11px] text-[#4A4A46]">
+              <span className="text-[11px] text-[#6B7280]">
                 {category?.barsKind === "soft"
-                  ? "Софт-шкала: масштаб влияния (личная задача -> компания)"
-                  : "Хард-шкала: уровень 3 = автономное мастерство без менторства"}
+                  ? "Масштаб влияния: задача -> компания"
+                  : "Уровень 3 = автономное мастерство"}
               </span>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col divide-y divide-[#EAEAEA] border-y border-[#EAEAEA]">
               {competency.barsIndicators.map((indicatorText, level) => {
                 const softScope =
                   category?.barsKind === "soft"
@@ -191,47 +170,37 @@ export function CompetencySheet({
                   <div
                     key={level}
                     className={cn(
-                      "flex flex-col gap-0.5 rounded-md border p-2.5 text-xs",
-                      isViewerLevel
-                        ? "border-[#2C5985] bg-[#E8EFF7]/40"
-                        : "border-[#E5E5E3] bg-white"
+                      "flex flex-col gap-1 py-2.5 text-xs",
+                      isViewerLevel && "bg-[#F3F6FA]/60 px-2"
                     )}
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         data-testid={`bars-level-badge-${level}`}
                         className={cn(
-                          "inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold",
+                          "inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold tabular-nums",
                           LEVEL_BADGE_STYLES[level as Score]
                         )}
                       >
                         {level}
                       </span>
                       {softScope && (
-                        <span className="font-semibold text-[#1D1D1B]">
+                        <span className="font-semibold text-[#111827]">
                           {softScope}
                         </span>
                       )}
                       {matchingTargetGrades.length > 0 && (
-                        <span className="inline-flex flex-wrap items-center gap-1">
-                          {matchingTargetGrades.map((grade) => (
-                            <Badge
-                              key={grade}
-                              variant="outline"
-                              className="h-4 border-[#B0CCE9] bg-[#E8EFF7] px-1.5 text-[10px] font-medium text-[#132B4A]"
-                            >
-                              Цель {grade}
-                            </Badge>
-                          ))}
+                        <span className="rounded bg-[#F3F6FA] px-1.5 py-0.5 text-[10px] font-medium text-[#1E3A5F]">
+                          Цель: {matchingTargetGrades.join(", ")}
                         </span>
                       )}
                       {isViewerLevel && (
-                        <Badge className="h-4 bg-[#2C5985] px-1.5 text-[10px] font-semibold text-white hover:bg-[#2C5985]">
+                        <span className="rounded bg-[#255384] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                           Ваш уровень
-                        </Badge>
+                        </span>
                       )}
                     </div>
-                    <p className="pl-7 leading-relaxed text-[#4A4A46]">
+                    <p className="pl-7 leading-relaxed text-[#4B5563]">
                       {indicatorText.replace(/^\d+\s*-\s*/, "")}
                     </p>
                   </div>
@@ -246,42 +215,39 @@ export function CompetencySheet({
             className="flex flex-col gap-2"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1B]">
-                <Users className="size-4 text-[#2C5985]" />
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#111827]">
+                <Users className="size-4 text-[#6B7280]" />
                 {view.roleMode === "manager"
                   ? `Носители уровня 3-4 (Bus Factor: ${carriers.length})`
                   : "Коллеги уровня 3-4 для добровольной консультации"}
               </h3>
               {view.roleMode === "manager" &&
                 (!hasActiveEmployees ? (
-                  <Badge
-                    variant="outline"
-                    className="border-[#E5E5E3] bg-[#F7F7F6] text-[11px] font-medium text-[#4A4A46]"
-                  >
-                    Нет активных сотрудников в расчете
-                  </Badge>
+                  <span className="rounded bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">
+                    Нет активных
+                  </span>
                 ) : (
                   isBusFactorRisk && (
-                    <Badge className="border border-[#B91C1C] bg-[#FEE2E2] text-[11px] font-semibold text-[#7F1D1D] hover:bg-[#FEE2E2]">
+                    <span className="inline-flex items-center gap-1 rounded bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-semibold text-[#991B1B]">
                       <ShieldAlert className="size-3" />
                       Риск Bus Factor
-                    </Badge>
+                    </span>
                   )
                 ))}
             </div>
 
             {!hasActiveEmployees ? (
-              <p className="rounded-md border border-[#E5E5E3] bg-[#F7F7F6] p-3 text-xs text-[#4A4A46]">
+              <p className="text-xs text-[#6B7280]">
                 Нет активных сотрудников в расчете - оценка Bus Factor
                 приостановлена.
               </p>
             ) : carriers.length === 0 ? (
               <p
                 className={cn(
-                  "rounded-md border p-3 text-xs font-medium",
+                  "rounded-md p-3 text-xs font-medium",
                   view.roleMode === "manager"
-                    ? "border-[#B91C1C] bg-[#FEE2E2] text-[#7F1D1D]"
-                    : "border-[#E5E5E3] bg-[#F7F7F6] text-[#4A4A46]"
+                    ? "bg-[#FEE2E2]/60 text-[#991B1B]"
+                    : "bg-[#F3F4F6] text-[#4B5563]"
                 )}
               >
                 {view.roleMode === "manager"
@@ -289,7 +255,7 @@ export function CompetencySheet({
                   : "Нет доступных коллег уровня 3+ в текущем составе."}
               </p>
             ) : (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {carriers.map((emp) => {
                   const compTtlStale = isCalibrationStale(
                     dataset.asOfDate,
@@ -299,15 +265,17 @@ export function CompetencySheet({
                   return (
                     <div
                       key={emp.id}
-                      className="flex items-center gap-1.5 rounded-md border border-[#B0CCE9] bg-[#E8EFF7] px-2.5 py-1.5 text-xs text-[#132B4A]"
+                      className="flex items-center gap-1.5 rounded-md bg-[#F3F6FA] px-2.5 py-1 text-xs text-[#1E3A5F]"
                     >
-                      <span className="font-semibold">{emp.name}</span>
+                      <span className="font-medium">{emp.name}</span>
                       {view.roleMode === "manager" && (
-                        <span>· уровень {emp.scores[competency.id]}</span>
+                        <span className="text-[#4B5563]">
+                          · уровень {emp.scores[competency.id]}
+                        </span>
                       )}
                       {view.roleMode === "manager" && compTtlStale && (
                         <span
-                          className="inline-flex items-center gap-0.5 rounded border border-[#D97706] bg-[#FEF3C7] px-1 py-0.5 text-[11px] font-medium text-[#78350F]"
+                          className="inline-flex items-center gap-0.5 rounded bg-[#FEF3C7] px-1 py-0.5 text-[10px] font-medium text-[#92400E]"
                           title={`Калибровка по этой компетенции просрочена (TTL ${competency.ttlMonths} мес.)`}
                         >
                           <Clock className="size-2.5" />
@@ -325,24 +293,23 @@ export function CompetencySheet({
           {view.roleMode === "manager" ? (
             <section
               aria-label="Ближайшие кандидаты уровня 2 на подстраховку"
-              className="flex flex-col gap-2"
+              className="flex flex-col gap-2 border-t border-[#EAEAEA] pt-3"
             >
-              <h3 className="text-sm font-semibold text-[#1D1D1B]">
-                Ближайшие кандидаты уровня 2 на подстраховку (
-                {level2Candidates.length})
+              <h3 className="text-sm font-semibold text-[#111827]">
+                Кандидаты уровня 2 на подстраховку ({level2Candidates.length})
               </h3>
               {level2Candidates.length === 0 ? (
-                <p className="text-xs text-[#4A4A46]">
+                <p className="text-xs text-[#6B7280]">
                   В активном составе нет сотрудников на уровне 2 по этой
                   компетенции.
                 </p>
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {level2Candidates.map((emp) => (
                     <Badge
                       key={emp.id}
                       variant="outline"
-                      className="border-[#E5E5E3] bg-[#F7F7F6] px-2.5 py-1 text-xs font-medium text-[#1D1D1B]"
+                      className="border-[#E5E7EB] bg-[#FAFAFA] px-2 py-0.5 text-xs font-medium text-[#111827]"
                     >
                       {emp.name} ({emp.grade})
                     </Badge>
@@ -351,7 +318,7 @@ export function CompetencySheet({
               )}
             </section>
           ) : (
-            <p className="rounded-md border border-[#E5E5E3] bg-[#F7F7F6] p-3 text-xs text-[#4A4A46]">
+            <p className="border-t border-[#EAEAEA] pt-3 text-xs text-[#6B7280]">
               В режиме сотрудника показан только справочник носителей уровня
               3-4 для консультаций; оценки коллег ниже 3 и статус их калибровки
               скрыты правилами приватности.

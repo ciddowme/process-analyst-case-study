@@ -357,6 +357,7 @@ async function main() {
     await page.waitForTimeout(260);
 
     await page.getByTestId("formula-toggle-bus_factor").click();
+    await page.waitForTimeout(150);
     const formulaText = await page
       .getByTestId("formula-body-bus_factor")
       .innerText();
@@ -366,28 +367,19 @@ async function main() {
     );
 
     await page.getByTestId("employee-name-btn-e05").click();
-    await page.waitForTimeout(260);
+    await page.waitForTimeout(320);
 
     const drawerText = await page.getByTestId("employee-drawer").innerText();
     assert(
       drawerText.includes("Ольга Кузнецова") &&
         drawerText.includes("Факт vs Цель") &&
-        drawerText.includes("Ключевые подтверждающие артефакты") &&
+        drawerText.includes("Подтверждающие артефакты") &&
         drawerText.includes("Коллеги уровня 3-4 для обмена опытом"),
       "Employee Drawer missing required blocks"
     );
     assert(
       !drawerText.includes("Δ-"),
       "Employee Drawer still contains deprecated Δ- notation"
-    );
-
-    await page.getByTestId("copy-agenda-btn").click();
-    await page.waitForTimeout(150);
-    const agendaText = await page.getByTestId("agenda-preview").innerText();
-    assert(
-      agendaText.includes("Повестка 1-on-1: Ольга Кузнецова") &&
-        agendaText.includes("Корпоративный вайбкодинг"),
-      "Agenda preview missing expected content"
     );
 
     const drawerWidth = await page
@@ -402,6 +394,19 @@ async function main() {
       path: path.join(artifactsDir, "03-employee-drawer.png"),
       fullPage: false,
     });
+
+    await page.getByTestId("copy-agenda-btn").click();
+    await page.waitForTimeout(160);
+    if ((await page.getByTestId("agenda-preview").count()) === 0) {
+      await page.getByTestId("toggle-agenda-preview-btn").click();
+      await page.waitForTimeout(160);
+    }
+    const agendaText = await page.getByTestId("agenda-preview").innerText();
+    assert(
+      agendaText.includes("Повестка 1-on-1: Ольга Кузнецова") &&
+        agendaText.includes("Корпоративный вайбкодинг"),
+      "Agenda preview missing expected content"
+    );
 
     // Close Employee Drawer and verify e07 shows growth zones on level 3
     await page.keyboard.press("Escape");

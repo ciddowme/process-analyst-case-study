@@ -1,6 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle, Clock, ShieldAlert } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -15,18 +14,11 @@ import {
   isCalibrationStale,
   type RbacView,
 } from "@/domain/analytics";
-import type {
-  Category,
-  CompetencyId,
-  Employee,
-  Score,
-} from "@/domain/schema";
+import type { Category, CompetencyId, Employee } from "@/domain/schema";
 
 interface HeatmapMatrixProps {
   view: RbacView;
   categories: readonly Category[];
-  totalEmployeesCount: number;
-  totalCompetenciesCount: number;
   asOfDate: string;
   changedCompetencyIds: readonly CompetencyId[];
   onSelectEmployee: (employeeId: string) => void;
@@ -36,23 +28,13 @@ interface HeatmapMatrixProps {
 }
 
 const EXCLUDED_CELL_STYLE =
-  "bg-[#ECECE9] text-[#52524E] border border-dashed border-[#C7C7C2]";
+  "bg-[#ECECE9] text-[#6B7280] border border-dashed border-[#D1D5DB]";
 const EXCLUDED_GAP_STYLE =
-  "border border-[#C7C7C2] bg-[#E5E5E1] text-[#52524E]";
-
-const LEGEND_ITEMS: Array<{ score: Score; label: string }> = [
-  { score: 0, label: "0 Нет опыта" },
-  { score: 1, label: "1 Базовый" },
-  { score: 2, label: "2 Практик" },
-  { score: 3, label: "3 Продвинутый" },
-  { score: 4, label: "4 Эксперт" },
-];
+  "border border-[#D1D5DB] bg-[#E5E5E1] text-[#6B7280]";
 
 export function HeatmapMatrix({
   view,
   categories,
-  totalEmployeesCount,
-  totalCompetenciesCount,
   asOfDate,
   changedCompetencyIds,
   onSelectEmployee,
@@ -71,7 +53,6 @@ export function HeatmapMatrix({
   const excludedSet = new Set(view.effectiveExcludedIds);
   const changedCompSet = new Set(changedCompetencyIds);
 
-  // Group visible competencies by category preserving canonical order
   const categoryGroups = categories
     .map((cat) => ({
       category: cat,
@@ -123,15 +104,15 @@ export function HeatmapMatrix({
     return (
       <section
         aria-label="Матрица компетенций"
-        className="flex flex-col items-center justify-center gap-3 rounded-lg border border-[#E5E5E3] bg-white p-8 text-center"
+        className="flex flex-col items-center justify-center gap-3 border-t border-[#EAEAEA] bg-white p-10 text-center"
       >
-        <p className="text-sm font-medium text-[#1D1D1B]">
+        <p className="text-sm font-medium text-[#111827]">
           По выбранным фильтрам нет строк или компетенций для отображения.
         </p>
         <button
           type="button"
           onClick={onResetFilters}
-          className="rounded-md border border-[#E5E5E3] bg-[#F7F7F6] px-3 py-1.5 text-xs font-medium text-[#1D1D1B] hover:bg-[#E5E5E3]"
+          className="rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#F4F4F5]"
         >
           Сбросить фильтры
         </button>
@@ -142,86 +123,22 @@ export function HeatmapMatrix({
   return (
     <section
       aria-label="Heatmap-матрица компетенций"
-      className="flex flex-col gap-2"
+      className="flex flex-col"
     >
-      {/* Compact legend and visible slice counter above the matrix */}
-      <div className="flex flex-col gap-1 rounded-lg border border-[#E5E5E3] bg-[#F7F7F6] px-3 py-1.5 text-xs text-[#4A4A46]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-medium text-[#1D1D1B]">Шкала BARS 0-4:</span>
-            {LEGEND_ITEMS.map((item) => (
-              <span key={item.score} className="inline-flex items-center gap-1">
-                <span
-                  className={cn(
-                    "inline-flex size-5 items-center justify-center rounded text-[11px] font-semibold",
-                    LEVEL_BADGE_STYLES[item.score]
-                  )}
-                >
-                  {item.score}
-                </span>
-                <span>{item.label.slice(2)}</span>
-              </span>
-            ))}
-            <span className="border-l border-[#C7C7C2] pl-2.5 text-[11px] text-[#4A4A46]">
-              Софт 1-4: личная задача -&gt; команда -&gt; рабочие группы -&gt;
-              компания
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-flex items-center rounded border border-[#D97706] bg-[#FEF3C7] px-1 text-[11px] font-semibold text-[#78350F]">
-                -1
-              </span>
-              <span>разрыв 1 ступень</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-flex items-center rounded border border-[#B91C1C] bg-[#FEE2E2] px-1 text-[11px] font-bold text-[#7F1D1D]">
-                -2
-              </span>
-              <span>критический разрыв Ядра (&gt;=2)</span>
-            </span>
-          </div>
-        </div>
-
-        {view.roleMode === "manager" && (
-          <div
-            data-testid="matrix-shown-counter"
-            className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E5E3] pt-1 text-[11px] text-[#3D3D39]"
-          >
-            <span>
-              Показано:{" "}
-              <strong className="text-[#1D1D1B]">
-                {visibleEmployees.length} из {totalEmployeesCount}
-              </strong>{" "}
-              аналитиков ·{" "}
-              <strong className="text-[#1D1D1B]">
-                {orderedCompetencies.length} из {totalCompetenciesCount}
-              </strong>{" "}
-              компетенций
-            </span>
-            <span>
-              Верхние триггеры считаются по всему активному составу
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Scrollable matrix container (both vertical sticky header and horizontal sticky column) */}
       <div
         data-testid="heatmap-scroll-container"
-        className="relative max-h-[68vh] w-full overflow-auto rounded-lg border border-[#E5E5E3] bg-white"
+        className="relative max-h-[72vh] w-full overflow-auto border-y border-[#EAEAEA] bg-white"
       >
         <table
           data-testid="heatmap-table"
           className="w-full border-separate border-spacing-0 text-left text-xs"
         >
           <thead className="sticky top-0 z-20 bg-white">
-            {/* Row 1: 3 category group headers */}
+            {/* Row 1: 3 clean category group headers */}
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-30 w-[186px] min-w-[186px] max-w-[186px] border-b border-r border-[#E5E5E3] bg-[#F7F7F6] px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#4A4A46]"
+                className="sticky left-0 z-30 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]"
               >
                 Аналитик и роль
               </th>
@@ -230,20 +147,31 @@ export function HeatmapMatrix({
                   key={group.category.id}
                   scope="colgroup"
                   colSpan={group.competencies.length}
-                  className="border-b border-r border-[#E5E5E3] bg-[#F7F7F6] px-2 py-1.5 text-center text-[11px] font-semibold uppercase tracking-wide text-[#1D1D1B] last:border-r-0"
+                  className="border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#374151] last:border-r-0"
                 >
                   {group.category.name}
                 </th>
               ))}
             </tr>
 
-            {/* Row 2: clickable competency column headers */}
+            {/* Row 2: minimal column headers without 24 pill clutter */}
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-30 w-[186px] min-w-[186px] max-w-[186px] border-b border-r border-[#E5E5E3] bg-white px-2 py-1.5 text-[11px] leading-snug font-medium text-[#4A4A46]"
+                className="sticky left-0 z-30 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] bg-white px-2.5 py-2 align-bottom text-[11px] font-normal text-[#9CA3AF]"
               >
-                Клик по ФИО: карточка · По столбцу: шкала BARS
+                {view.roleMode === "employee" ? (
+                  "Мой профиль"
+                ) : (
+                  <div className="flex items-center justify-between gap-2">
+                    <span>Команда ({visibleEmployees.length})</span>
+                    {view.canToggleExclude && (
+                      <span className="text-[10px] font-medium text-[#9CA3AF]">
+                        What-If
+                      </span>
+                    )}
+                  </div>
+                )}
               </th>
 
               {orderedCompetencies.map((comp, colIndex) => {
@@ -268,9 +196,10 @@ export function HeatmapMatrix({
                     key={comp.id}
                     scope="col"
                     className={cn(
-                      "h-1 w-[96px] min-w-[94px] scroll-ml-[186px] border-b border-r border-[#E5E5E3] bg-white px-1 py-1 align-top transition-colors last:border-r-0",
-                      isChangedCol && "what-if-changed-col",
-                      isHoveredCol && "bg-[#F7F7F6]"
+                      "h-1 w-[88px] min-w-[84px] scroll-ml-[192px] border-b border-r border-[#EAEAEA] bg-white px-1 py-1.5 align-top transition-colors duration-150 last:border-r-0",
+                      isChangedCol &&
+                        "what-if-changed-col shadow-[inset_0_2px_0_0_#D97706]",
+                      isHoveredCol && "bg-[#F9FAFB]"
                     )}
                   >
                     <button
@@ -285,54 +214,56 @@ export function HeatmapMatrix({
                         )
                       }
                       onMouseLeave={() => setHoveredCoord(null)}
-                      title={`${comp.name} (нажмите для открытия шкалы BARS 0-4 и носителей)`}
-                      className="flex h-full min-h-[78px] w-full flex-col justify-between gap-1 rounded px-0.5 py-0.5 text-left transition-colors hover:bg-[#F7F7F6] focus-visible:ring-2 focus-visible:ring-[#2C5985]"
+                      title={`${comp.name} — открыть шкалу BARS 0-4`}
+                      className="flex h-full min-h-[68px] w-full flex-col justify-between gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                     >
                       <div className="flex flex-col gap-0.5">
                         {isChangedCol && (
-                          <span className="inline-flex w-fit items-center rounded border border-[#D97706] bg-[#FEF3C7] px-1 py-0.5 text-[10px] leading-none font-semibold text-[#78350F]">
+                          <span className="text-[9.5px] leading-none font-semibold tracking-wide text-[#B45309]">
                             What-If
                           </span>
                         )}
-                        <span className="text-[11px] leading-tight font-medium text-[#1D1D1B]">
+                        <span className="text-[11px] leading-tight font-medium text-[#111827]">
                           {comp.shortName}
                         </span>
                       </div>
 
                       <div
                         data-testid={`competency-badges-${comp.id}`}
-                        className="flex flex-nowrap items-center gap-0.5 whitespace-nowrap"
+                        className="flex flex-nowrap items-center gap-1 whitespace-nowrap text-[10px] leading-none tabular-nums"
                       >
                         <span
                           className={cn(
-                            "rounded px-1 py-0.5 text-[10px] leading-none font-medium",
+                            "font-medium",
                             comp.criticality === "core"
-                              ? "border border-[#D4D4D0] bg-[#F4F4F2] text-[#3D3D39]"
-                              : "border border-[#B0CCE9] bg-[#E8EFF7] text-[#132B4A]"
+                              ? "text-[#6B7280]"
+                              : "text-[#255384]"
                           )}
                         >
                           {comp.criticality === "core" ? "Ядро" : "Спец."}
                         </span>
 
                         {view.roleMode === "manager" && (
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] leading-none font-semibold",
-                              busFactorRisk
-                                ? "border border-[#B91C1C] bg-[#FEE2E2] text-[#7F1D1D]"
-                                : "bg-[#F7F7F6] text-[#1D1D1B]"
+                          <>
+                            <span className="text-[#D1D5DB]">·</span>
+                            {busFactorRisk ? (
+                              <span className="inline-flex items-center gap-0.5 rounded bg-[#FEE2E2] px-1 py-0.5 text-[10px] leading-none font-semibold text-[#991B1B]">
+                                <ShieldAlert className="size-2.5" />
+                                BF: {carriersCount}
+                              </span>
+                            ) : (
+                              <span className="font-medium text-[#4B5563]">
+                                BF: {carriersCount}
+                              </span>
                             )}
-                          >
-                            {busFactorRisk && <ShieldAlert className="size-2.5" />}
-                            BF: {carriersCount}
-                          </span>
+                          </>
                         )}
 
                         {hasStaleCarriers && (
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <span
-                                className="inline-flex items-center text-[#78350F]"
+                                className="inline-flex items-center text-[#B45309]"
                                 aria-label="У носителей 3+ просрочен TTL"
                               >
                                 <Clock className="size-2.5" />
@@ -365,6 +296,10 @@ export function HeatmapMatrix({
                 12
               );
               const isHoveredRow = hoveredCoord?.rowIndex === rowIndex;
+              const isDimmedByCrosshair =
+                hoveredCoord !== null &&
+                hoveredCoord.rowIndex >= 0 &&
+                !isHoveredRow;
 
               return (
                 <tr
@@ -372,17 +307,18 @@ export function HeatmapMatrix({
                   data-testid={`matrix-row-${emp.id}`}
                   data-excluded={isExcluded ? "true" : "false"}
                   className={cn(
-                    "transition-colors",
+                    "transition-opacity duration-150",
                     isExcluded && "bg-[#F4F4F2]",
-                    !isExcluded && isHoveredRow && "bg-[#F7F7F6]/70"
+                    !isExcluded && isHoveredRow && "bg-[#F9FAFB]",
+                    !isExcluded && isDimmedByCrosshair && "opacity-75"
                   )}
                 >
                   {/* Sticky employee column */}
                   <td
                     className={cn(
-                      "sticky left-0 z-10 w-[186px] min-w-[186px] max-w-[186px] border-b border-r border-[#E5E5E3] px-2 py-1.5 align-middle",
+                      "sticky left-0 z-10 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] px-2.5 py-1.5 align-middle transition-colors duration-150",
                       isExcluded ? "bg-[#F4F4F2]" : "bg-white",
-                      !isExcluded && isHoveredRow && "bg-[#F7F7F6]"
+                      !isExcluded && isHoveredRow && "bg-[#F9FAFB]"
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -390,55 +326,40 @@ export function HeatmapMatrix({
                         type="button"
                         data-testid={`employee-name-btn-${emp.id}`}
                         onClick={() => onSelectEmployee(emp.id)}
-                        className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left hover:underline focus-visible:ring-2 focus-visible:ring-[#2C5985]"
+                        className="group/name flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                       >
                         <span
                           className={cn(
-                            "w-full truncate text-xs font-semibold",
-                            isExcluded ? "text-[#52524E]" : "text-[#1D1D1B]"
+                            "w-full truncate text-xs font-medium group-hover/name:underline",
+                            isExcluded ? "text-[#6B7280]" : "text-[#111827]"
                           )}
                         >
                           {emp.name}
                         </span>
-                        <span className="flex flex-wrap items-center gap-1 text-[10px] leading-tight text-[#4A4A46]">
+                        <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[10px] leading-tight text-[#6B7280] tabular-nums">
                           <span>{emp.grade}</span>
                           <span>·</span>
                           <span>{emp.tenureYears} г.</span>
                           {isAiStale && !isExcluded && (
-                            <Badge
-                              variant="outline"
-                              className="h-3.5 border-[#D97706] bg-[#FEF3C7] px-1 text-[10px] font-medium text-[#78350F]"
-                            >
+                            <span className="rounded bg-[#FEF3C7] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#92400E]">
                               AI &gt;180д
-                            </Badge>
+                            </span>
                           )}
                           {isStandardStale && !isExcluded && (
-                            <Badge
-                              variant="outline"
-                              className="h-3.5 border-[#B91C1C] bg-[#FEE2E2] px-1 text-[10px] font-medium text-[#7F1D1D]"
-                            >
+                            <span className="rounded bg-[#FEE2E2] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#991B1B]">
                               Баз. &gt;365д
-                            </Badge>
+                            </span>
                           )}
                           {isExcluded && (
-                            <Badge
-                              variant="outline"
-                              className="h-3.5 border-[#C7C7C2] bg-[#ECECE9] px-1 text-[10px] font-medium text-[#52524E]"
-                            >
+                            <span className="rounded bg-[#E5E7EB] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#4B5563]">
                               Вне расчета
-                            </Badge>
+                            </span>
                           )}
                         </span>
                       </button>
 
                       {view.canToggleExclude && (
-                        <div className="flex shrink-0 flex-col items-end gap-0.5 pl-1">
-                          <label
-                            htmlFor={`exclude-switch-${emp.id}`}
-                            className="cursor-pointer text-[9.5px] leading-none font-medium text-[#3D3D39]"
-                          >
-                            Исключить
-                          </label>
+                        <div className="flex shrink-0 items-center pl-1">
                           <Switch
                             id={`exclude-switch-${emp.id}`}
                             size="sm"
@@ -448,6 +369,7 @@ export function HeatmapMatrix({
                               onToggleExcludeEmployee(emp.id)
                             }
                             aria-label={`Исключить ${emp.name} из расчета`}
+                            title={`Исключить ${emp.name} из расчета (What-If)`}
                           />
                         </div>
                       )}
@@ -461,19 +383,17 @@ export function HeatmapMatrix({
                     const gap = calculateGap(score, target);
                     const isCoreCriticalGap =
                       comp.criticality === "core" && gap >= 2;
-                    const isCrosshair =
-                      hoveredCoord !== null &&
-                      (hoveredCoord.rowIndex === rowIndex ||
-                        hoveredCoord.colIndex === colIndex);
+                    const isHoveredCol = hoveredCoord?.colIndex === colIndex;
+                    const isCrosshair = isHoveredRow || isHoveredCol;
                     const isChangedCol = changedCompSet.has(comp.id);
 
                     return (
                       <td
                         key={comp.id}
                         className={cn(
-                          "w-[96px] min-w-[94px] scroll-ml-[186px] border-b border-r border-[#E5E5E3] px-1.5 py-1.5 text-center align-middle transition-colors last:border-r-0",
+                          "w-[88px] min-w-[84px] scroll-ml-[192px] border-b border-r border-[#EAEAEA] px-1 py-1.5 text-center align-middle transition-colors duration-150 last:border-r-0",
                           isChangedCol && "what-if-changed-col",
-                          !isExcluded && isCrosshair && "bg-[#F7F7F6]"
+                          !isExcluded && isCrosshair && "bg-[#F9FAFB]"
                         )}
                       >
                         <button
@@ -495,13 +415,13 @@ export function HeatmapMatrix({
                           }
                           aria-label={`${emp.name}, ${comp.name}: уровень ${score}, цель ${target}, разрыв ${gap}${isExcluded ? ", исключен из расчета" : ""}`}
                           className={cn(
-                            "relative flex h-9 w-full items-center justify-center gap-1 rounded-md px-1.5 text-sm font-semibold transition-shadow focus-visible:ring-2 focus-visible:ring-[#2C5985]",
+                            "relative flex h-8 w-full items-center justify-center gap-1 rounded-md px-1.5 text-sm font-semibold tabular-nums transition-all duration-150 hover:brightness-[0.97] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#2563EB]",
                             isExcluded
                               ? EXCLUDED_CELL_STYLE
                               : LEVEL_BADGE_STYLES[score],
                             !isExcluded &&
                               isCoreCriticalGap &&
-                              "ring-2 ring-[#B91C1C] ring-offset-1 ring-offset-white"
+                              "ring-1.5 ring-[#DC2626] ring-offset-1 ring-offset-white"
                           )}
                         >
                           <span>{score}</span>
@@ -510,7 +430,7 @@ export function HeatmapMatrix({
                             gap >= 1 ? (
                               <span
                                 className={cn(
-                                  "inline-flex items-center rounded px-1 py-0.5 text-[11px] leading-none font-semibold",
+                                  "inline-flex items-center rounded px-1 py-0.5 text-[10px] leading-none font-semibold",
                                   EXCLUDED_GAP_STYLE
                                 )}
                               >
@@ -518,11 +438,11 @@ export function HeatmapMatrix({
                               </span>
                             ) : null
                           ) : isCoreCriticalGap ? (
-                            <span className="inline-flex items-center rounded border border-[#B91C1C] bg-[#FEE2E2] px-1 py-0.5 text-[11px] leading-none font-bold text-[#7F1D1D]">
+                            <span className="inline-flex items-center rounded bg-[#FEE2E2] px-1 py-0.5 text-[10px] leading-none font-bold text-[#991B1B]">
                               -{gap}
                             </span>
                           ) : gap >= 1 ? (
-                            <span className="inline-flex items-center rounded border border-[#D97706] bg-[#FEF3C7] px-1 py-0.5 text-[11px] leading-none font-semibold text-[#78350F]">
+                            <span className="inline-flex items-center rounded bg-[#FEF3C7] px-1 py-0.5 text-[10px] leading-none font-semibold text-[#92400E]">
                               -{gap}
                             </span>
                           ) : null}
@@ -538,15 +458,15 @@ export function HeatmapMatrix({
             {view.roleMode === "employee" && (
               <tr
                 data-testid="employee-anonymized-team-row"
-                className="bg-[#F7F7F6]"
+                className="bg-[#FAFAFA]"
               >
-                <td className="sticky left-0 z-10 w-[186px] min-w-[186px] max-w-[186px] border-b border-r border-[#E5E5E3] bg-[#F7F7F6] px-2 py-2 align-middle">
+                <td className="sticky left-0 z-10 w-[186px] min-w-[186px] max-w-[186px] border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2.5 py-2 align-middle">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[11px] leading-tight font-semibold text-[#1D1D1B]">
+                    <span className="text-[11px] leading-tight font-semibold text-[#111827]">
                       Команда (обезличенно)
                     </span>
-                    <span className="text-[10px] leading-tight text-[#4A4A46]">
-                      Фокусы обучения без раскрытия чужих оценок и Bus Factor
+                    <span className="text-[10px] leading-tight text-[#6B7280]">
+                      Фокусы обучения без раскрытия чужих оценок
                     </span>
                   </div>
                 </td>
@@ -560,16 +480,16 @@ export function HeatmapMatrix({
                   return (
                     <td
                       key={comp.id}
-                      className="w-[96px] min-w-[94px] scroll-ml-[186px] border-b border-r border-[#E5E5E3] px-1.5 py-2 text-center align-middle last:border-r-0"
+                      className="w-[96px] min-w-[94px] scroll-ml-[186px] border-b border-r border-[#EAEAEA] px-1.5 py-2 text-center align-middle last:border-r-0"
                     >
                       <div className="flex flex-col items-center gap-1">
                         {isTeamFocus ? (
-                          <span className="inline-flex items-center gap-0.5 rounded border border-[#D97706] bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-medium text-[#78350F]">
+                          <span className="inline-flex items-center gap-0.5 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-medium text-[#92400E]">
                             <AlertCircle className="size-2.5" />
                             Фокус
                           </span>
                         ) : (
-                          <span className="text-[11px] font-medium text-[#4A4A46]">
+                          <span className="text-[11px] font-normal text-[#9CA3AF]">
                             В норме
                           </span>
                         )}

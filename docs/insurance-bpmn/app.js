@@ -702,6 +702,7 @@
   };
 
   const dom = {
+    appShell: document.getElementById('app-shell'),
     tabSimulator: document.getElementById('tab-simulator'),
     tabOnepager: document.getElementById('tab-onepager'),
     controlBar: document.getElementById('control-bar'),
@@ -814,6 +815,9 @@
   function setView(viewName) {
     state.view = viewName;
     const isSim = viewName === 'simulator';
+    if (dom.appShell) {
+      dom.appShell.classList.toggle('is-onepager', !isSim);
+    }
     dom.tabSimulator.classList.toggle('is-active', isSim);
     dom.tabOnepager.classList.toggle('is-active', !isSim);
     dom.controlBar.classList.toggle('is-hidden', !isSim);
@@ -935,7 +939,9 @@
       if (risk) {
         dom.liveBadge.textContent = `РИСК ${risk.code}`;
         dom.liveBadge.classList.add('is-risk');
-        dom.liveText.textContent = `${risk.title} - ${risk.breaks}`;
+        dom.liveText.textContent = state.inspectedElementId
+          ? risk.title
+          : `${risk.title} - ${risk.breaks}`;
         return;
       }
     }
@@ -978,7 +984,6 @@
       html = `
         <div class="proto-screen">
           <h3 class="proto-title">Поиск страхового полиса</h3>
-          <p class="proto-desc">Предзаполненные параметры для быстрого прохода сценария.</p>
           <div class="param-box">
             <span class="param-k">Продукт</span><span class="param-v">ОСАГО · 12 мес.</span>
             <span class="param-k">Автомобиль</span><span class="param-v">Lada Vesta, 2022</span>
@@ -996,7 +1001,7 @@
             </label>
             <div class="consent-footnote">
               <button type="button" class="link-inline" id="proto-link-insurers" aria-expanded="${state.insurersListOpen ? 'true' : 'false'}">Перечень 12 подключенных СК</button>
-              · цель - расчет тарифа ОСАГО · срок - 30 дней · отзыв согласия в любой момент в ЛК или письмом оператору (ч. 4 ст. 9 152-ФЗ) · версия v2.1
+              · цель: расчет тарифа ОСАГО · срок: 30 дней · отзыв согласия в любой момент в ЛК или письмом оператору (ч. 4 ст. 9 152-ФЗ)
             </div>
             <div class="doc-memo ${state.insurersListOpen ? '' : 'is-hidden'}" id="insurers-list-memo">
               Демо-перечень: АльфаСтрахование, РЕСО-Гарантия, Ингосстрах и еще 9 подключенных СК. В демо показаны 3 примера из 12 СК, в продакшене агрегатора 10-15 СК.
@@ -1080,20 +1085,13 @@
     } else if (step.screen === 'rank_cache') {
       html = `
         <div class="proto-screen">
-          <h3 class="proto-title">Подготовка предложений</h3>
-          <p class="proto-desc">Обе операции выполняются одновременно перед показом списка полисов.</p>
-          <div class="parallel-cards">
-            <div class="parallel-item">
-              <span class="parallel-item-tag">Задача 1</span>
-              <div class="parallel-item-title">Ранжирование списка полисов</div>
-            </div>
-            <div class="parallel-item">
-              <span class="parallel-item-tag">Задача 2</span>
-              <div class="parallel-item-title">Сохранение расчета в кэш (15 мин)</div>
-            </div>
+          <h3 class="proto-title">Параллельная обработка</h3>
+          <div class="param-box">
+            <span class="param-k">Поток 1</span><span class="param-v">Ранжирование списка полисов</span>
+            <span class="param-k">Поток 2</span><span class="param-v">Сохранение расчета в кэш (15 мин)</span>
           </div>
           <div class="note-inline is-info">
-            Если кэш недоступен, цена не теряется: сервер подписывает токен котировки со сроком действия или повторно запрашивает тариф в выбранной СК.
+            Если кэш недоступен, сервер подписывает токен котировки или повторно запрашивает тариф в СК.
           </div>
           <button type="button" class="btn-primary btn-md btn-block" id="proto-btn-advance">
             Показать список полисов
@@ -1101,12 +1099,16 @@
         </div>
       `;
     } else if (step.screen === 'policies') {
-      const cards = OFFERS.map(
-        (offer) => `
+      const cards = OFFERS.map((offer) => {
+        const parts = String(offer.details || '').split(' · ');
+        const mainDetail = parts[0] || '';
+        const ratingDetail = parts[1] || '';
+        return `
           <div class="offer-card">
             <div class="offer-info">
               <div class="offer-insurer">${escapeHtml(offer.insurer)}</div>
-              <div class="offer-meta">${escapeHtml(offer.product)} · ${escapeHtml(offer.details)}</div>
+              <div class="offer-meta">${escapeHtml(offer.product)}${mainDetail ? ` · ${escapeHtml(mainDetail)}` : ''}</div>
+              ${ratingDetail ? `<div class="offer-rating">${escapeHtml(ratingDetail)}</div>` : ''}
             </div>
             <div class="offer-right">
               <span class="offer-price">${escapeHtml(offer.price)}</span>
@@ -1115,12 +1117,12 @@
               </button>
             </div>
           </div>
-        `
-      ).join('');
+        `;
+      }).join('');
       html = `
         <div class="proto-screen">
           <h3 class="proto-title">Доступные полисы (3)</h3>
-          <p class="proto-desc">Выберите предложение СК для инициации оплаты.</p>
+          <p class="proto-desc">Выберите подходящее предложение.</p>
           <div class="offers-list">${cards}</div>
           <div class="proto-actions" style="margin-top: 10px;">
             <button type="button" class="btn-outline btn-md btn-block" id="proto-btn-selection-timeout">
@@ -1139,13 +1141,12 @@
       html = `
         <div class="proto-screen">
           <h3 class="proto-title">Инициация оплаты в СК</h3>
-          <p class="proto-desc">Заявка передана в «${escapeHtml(state.selectedOffer.insurer)}», получена ссылка на оплату. Повторный клик «Оформить» не создаст второй заказ.</p>
+          <p class="proto-desc">Заявка передана в «${escapeHtml(state.selectedOffer.insurer)}», получена ссылка на оплату.</p>
           <div class="param-box">
             <span class="param-k">Выбранная СК</span><span class="param-v">${escapeHtml(state.selectedOffer.insurer)}</span>
             <span class="param-k">Номер заказа</span><span class="param-v">${escapeHtml(state.orderId)}</span>
             <span class="param-k">Сумма</span><span class="param-v">${escapeHtml(state.selectedOffer.price)}</span>
           </div>
-          <div class="note-inline is-info">Тариф перепроверен в СК перед оплатой: цена не изменилась</div>
           <div class="consent-box">
             <label class="consent-row">
               <input type="checkbox" id="chk-offer-consent" ${state.offerAccepted ? 'checked' : ''} />
@@ -1484,9 +1485,15 @@
   function renderRisksBlock() {
     dom.risksList.innerHTML = RISKS.map(
       (r) => `
-        <button type="button" class="risk-chip ${state.selectedRiskCode === r.code ? 'is-selected' : ''}" data-risk-code="${r.code}" id="risk-chip-${r.code}">
+        <button
+          type="button"
+          class="risk-chip ${state.selectedRiskCode === r.code ? 'is-selected' : ''}"
+          data-risk-code="${r.code}"
+          id="risk-chip-${r.code}"
+          title="${escapeHtml(r.code + ': ' + r.title)}"
+          aria-label="${escapeHtml(r.code + ': ' + r.title)}"
+        >
           <span class="risk-code">${r.code}</span>
-          <span>${escapeHtml(r.title)}</span>
         </button>
       `
     ).join('');
@@ -1645,14 +1652,109 @@
     }
   }
 
-  function fitDiagram() {
+  function animateViewbox(targetVb, duration = 300) {
+    if (!state.viewer || !targetVb) return;
+    if (state.cameraAnimRaf) {
+      cancelAnimationFrame(state.cameraAnimRaf);
+      state.cameraAnimRaf = null;
+    }
+    const canvas = state.viewer.get('canvas');
+    if (prefersReducedMotion()) {
+      canvas.viewbox(targetVb);
+      return;
+    }
+    const currentVb = canvas.viewbox();
+    const startVb = {
+      x: currentVb.x,
+      y: currentVb.y,
+      width: currentVb.width,
+      height: currentVb.height
+    };
+    const startTs = performance.now();
+
+    const stepAnim = (now) => {
+      const raw = Math.min(1, (now - startTs) / duration);
+      // Strong ease-out quart for calm, decisive Stripe/Linear camera feel
+      const t = 1 - Math.pow(1 - raw, 4);
+      canvas.viewbox({
+        x: startVb.x + (targetVb.x - startVb.x) * t,
+        y: startVb.y + (targetVb.y - startVb.y) * t,
+        width: startVb.width + (targetVb.width - startVb.width) * t,
+        height: startVb.height + (targetVb.height - startVb.height) * t
+      });
+      if (raw < 1) {
+        state.cameraAnimRaf = requestAnimationFrame(stepAnim);
+      } else {
+        state.cameraAnimRaf = null;
+      }
+    };
+
+    state.cameraAnimRaf = requestAnimationFrame(stepAnim);
+  }
+
+  function animateZoomBy(factor) {
+    if (!state.viewer) return;
+    const canvas = state.viewer.get('canvas');
+    const vb = canvas.viewbox();
+    const currentScale = vb.scale || canvas.zoom() || 1;
+    const nextScale = Math.max(0.2, Math.min(2.2, currentScale * factor));
+    const ratio = currentScale / nextScale;
+    const newW = vb.width * ratio;
+    const newH = vb.height * ratio;
+    const cx = vb.x + vb.width / 2;
+    const cy = vb.y + vb.height / 2;
+    animateViewbox(
+      {
+        x: cx - newW / 2,
+        y: cy - newH / 2,
+        width: newW,
+        height: newH
+      },
+      180
+    );
+  }
+
+  function computeCenteredFitViewbox(canvas) {
+    canvas.zoom('fit-viewport', 'auto');
+    const svg = dom.bpmnCanvas.querySelector('svg');
+    const viewport = svg ? svg.querySelector('g.viewport') : null;
+    if (!viewport || typeof viewport.getBBox !== 'function') {
+      return canvas.viewbox();
+    }
+    const bbox = viewport.getBBox();
+    const vb = canvas.viewbox();
+    if (!bbox || bbox.height <= 0 || vb.height <= bbox.height) {
+      return vb;
+    }
+    return {
+      x: vb.x,
+      y: bbox.y - (vb.height - bbox.height) / 2 + 6,
+      width: vb.width,
+      height: vb.height
+    };
+  }
+
+  function fitDiagram(animate = false) {
     if (!state.viewer) return;
     if (state.cameraAnimRaf) {
       cancelAnimationFrame(state.cameraAnimRaf);
       state.cameraAnimRaf = null;
     }
     const canvas = state.viewer.get('canvas');
-    canvas.zoom('fit-viewport', 'auto');
+    if (!animate || prefersReducedMotion()) {
+      const targetVb = computeCenteredFitViewbox(canvas);
+      canvas.viewbox(targetVb);
+      return;
+    }
+    const startVb = canvas.viewbox();
+    const targetVb = computeCenteredFitViewbox(canvas);
+    canvas.viewbox({
+      x: startVb.x,
+      y: startVb.y,
+      width: startVb.width,
+      height: startVb.height
+    });
+    animateViewbox(targetVb, 280);
   }
 
   function focusNodes(nodeIds) {
@@ -1713,42 +1815,7 @@
       height: finalH
     };
 
-    if (state.cameraAnimRaf) {
-      cancelAnimationFrame(state.cameraAnimRaf);
-      state.cameraAnimRaf = null;
-    }
-
-    if (prefersReducedMotion()) {
-      canvas.viewbox(targetVb);
-      return;
-    }
-
-    const startVb = {
-      x: currentVb.x,
-      y: currentVb.y,
-      width: currentVb.width,
-      height: currentVb.height
-    };
-    const duration = 360;
-    const startTs = performance.now();
-
-    const stepAnim = (now) => {
-      const raw = Math.min(1, (now - startTs) / duration);
-      const t = 1 - Math.pow(1 - raw, 3);
-      canvas.viewbox({
-        x: startVb.x + (targetVb.x - startVb.x) * t,
-        y: startVb.y + (targetVb.y - startVb.y) * t,
-        width: startVb.width + (targetVb.width - startVb.width) * t,
-        height: startVb.height + (targetVb.height - startVb.height) * t
-      });
-      if (raw < 1) {
-        state.cameraAnimRaf = requestAnimationFrame(stepAnim);
-      } else {
-        state.cameraAnimRaf = null;
-      }
-    };
-
-    state.cameraAnimRaf = requestAnimationFrame(stepAnim);
+    animateViewbox(targetVb, 340);
   }
 
   function animateStepTokens(edgeIds) {
@@ -1927,6 +1994,7 @@
 
     state.inspectedElementId = element.id;
     applyCanvasHighlights();
+    renderLiveExplanation();
 
     const bo = element.businessObject || {};
     const meta = ELEMENT_META[element.id];
@@ -2004,6 +2072,7 @@
     dom.inspectorPanel.classList.add('is-hidden');
     dom.inspectorPanel.removeAttribute('data-element-id');
     applyCanvasHighlights();
+    renderLiveExplanation();
     if (state.viewer) {
       requestAnimationFrame(() => {
         state.viewer.get('canvas').resized();
@@ -2116,17 +2185,9 @@
 
     dom.btnClearRisk.addEventListener('click', () => selectRisk(null));
 
-    dom.btnFit.addEventListener('click', () => fitDiagram());
-    dom.btnZoomIn.addEventListener('click', () => {
-      if (!state.viewer) return;
-      const canvas = state.viewer.get('canvas');
-      canvas.zoom(Math.min(2.2, canvas.zoom() * 1.2));
-    });
-    dom.btnZoomOut.addEventListener('click', () => {
-      if (!state.viewer) return;
-      const canvas = state.viewer.get('canvas');
-      canvas.zoom(Math.max(0.2, canvas.zoom() / 1.2));
-    });
+    dom.btnFit.addEventListener('click', () => fitDiagram(true));
+    dom.btnZoomIn.addEventListener('click', () => animateZoomBy(1.2));
+    dom.btnZoomOut.addEventListener('click', () => animateZoomBy(1 / 1.2));
     dom.btnFullscreen.addEventListener('click', () => {
       const isFs = dom.canvasWorkspace.classList.toggle('is-fullscreen');
       dom.btnFullscreen.textContent = isFs ? 'Свернуть' : 'На весь экран';

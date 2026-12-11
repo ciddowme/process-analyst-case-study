@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Award,
   Check,
@@ -7,10 +8,8 @@ import {
   Clock,
   Copy,
   FileCheck2,
-  ShieldCheck,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -108,7 +107,6 @@ export function EmployeeDrawer({
   const gapRows = detail.competencyRows.filter((row) => row.gap >= 1);
   const closedRows = detail.competencyRows.filter((row) => row.gap === 0);
 
-  // Growth zones on level 3: core competencies where current score === 2 and target is already met
   const growthLevel2Rows = closedRows
     .filter((row) => row.criticality === "core" && row.score === 2)
     .map((row) => ({
@@ -139,14 +137,13 @@ export function EmployeeDrawer({
       }
       await navigator.clipboard.writeText(agendaText);
       setCopied(true);
-      setShowAgendaPreview(true);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = window.setTimeout(() => {
         setCopied(false);
         copyTimerRef.current = null;
-      }, 2500);
+      }, 2200);
     } catch {
       setCopied(false);
       setCopyUnavailable(true);
@@ -161,132 +158,125 @@ export function EmployeeDrawer({
         data-testid="employee-drawer"
         className="w-full overflow-y-auto bg-white p-0 sm:w-[500px] sm:max-w-[500px] data-[side=right]:sm:max-w-[500px]"
       >
-        <SheetHeader className="border-b border-[#E5E5E3] bg-[#F7F7F6] px-5 py-4 pr-12">
-          <div className="flex flex-wrap items-center gap-2">
-            <SheetTitle className="text-lg font-semibold text-[#1D1D1B]">
+        {/* Minimal editorial header */}
+        <SheetHeader className="border-b border-[#EAEAEA] bg-white px-5 py-4 pr-12">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <SheetTitle className="text-lg font-semibold tracking-tight text-[#111827]">
               {employee.name}
             </SheetTitle>
-            <Badge
-              variant="outline"
-              className="border-[#E5E5E3] bg-white text-xs font-medium text-[#1D1D1B]"
-            >
-              {employee.grade}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="border-[#E5E5E3] bg-white text-xs text-[#4A4A46]"
-            >
-              Стаж: {employee.tenureYears} г.
-            </Badge>
+            <span className="text-xs font-medium text-[#6B7280] tabular-nums">
+              {employee.grade} · {employee.tenureYears} г.
+            </span>
             {detail.excluded && (
-              <Badge className="border border-[#D97706] bg-[#FEF3C7] text-xs text-[#78350F] hover:bg-[#FEF3C7]">
-                Вне расчета (What-If)
-              </Badge>
+              <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
+                Вне расчета
+              </span>
             )}
           </div>
 
-          <SheetDescription className="text-xs leading-relaxed text-[#4A4A46]">
+          <SheetDescription className="text-xs leading-relaxed text-[#4B5563]">
+            <span className="font-medium text-[#6B7280]">Фокус:</span>{" "}
             {employee.focusArea}
           </SheetDescription>
 
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Badge className="border border-[#B0CCE9] bg-[#E8EFF7] text-xs font-medium text-[#132B4A] hover:bg-[#E8EFF7]">
-              Ядро: {detail.coreClosedCount} из {detail.coreTotalCount} закрыто
-            </Badge>
-
+          {/* Single clean status line instead of 5 competing pills */}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B7280] tabular-nums">
+            <span className="font-medium text-[#111827]">
+              Ядро {detail.coreClosedCount}/{detail.coreTotalCount}
+            </span>
+            <span className="text-[#D1D5DB]">·</span>
             {detail.aiCalibrationStale ? (
-              <Badge className="border border-[#D97706] bg-[#FEF3C7] text-xs font-medium text-[#78350F] hover:bg-[#FEF3C7]">
+              <span className="inline-flex items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                 <Clock className="size-3" />
                 Перекалибровка AI &gt;180 дн.
-              </Badge>
+              </span>
             ) : (
-              <Badge
-                variant="outline"
-                className="border-[#E5E5E3] bg-white text-xs text-[#4A4A46]"
-              >
-                <ShieldCheck className="size-3 text-[#2C5985]" />
-                AI-калибровка: Актуальна
-              </Badge>
+              <span>AI-калибровка актуальна</span>
             )}
-
-            {detail.standardCalibrationStale ? (
-              <Badge className="border border-[#B91C1C] bg-[#FEE2E2] text-xs font-medium text-[#7F1D1D] hover:bg-[#FEE2E2]">
-                <Clock className="size-3" />
-                Базовая (12 мес.) &gt;365 дн.
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                className="border-[#E5E5E3] bg-white text-xs text-[#4A4A46]"
-              >
-                <ShieldCheck className="size-3 text-[#2C5985]" />
-                Базовая (12 мес.): Актуальна
-              </Badge>
-            )}
-
-            <span className="text-[11px] text-[#4A4A46]">
-              Калибровка: {formatRuDate(employee.lastCalibrationDate)}
+            <span className="text-[#D1D5DB]">·</span>
+            <span className="whitespace-nowrap">
+              {detail.standardCalibrationStale ? (
+                <span className="inline-flex items-center gap-1 rounded bg-[#FEE2E2] px-1.5 py-0.5 text-[11px] font-medium text-[#991B1B]">
+                  <Clock className="size-3" />
+                  Базовая &gt;365 дн.
+                </span>
+              ) : (
+                <span>Базовая (12 мес.) ок</span>
+              )}{" "}
+              <span className="text-[#D1D5DB]">·</span>{" "}
+              <span>{formatRuDate(employee.lastCalibrationDate)}</span>
             </span>
           </div>
 
           {showPotentialBlock && managerPotential.nextGrade && (
             <div
               data-testid="drawer-potential-block"
-              className="mt-2 rounded-md border border-[#E5E5E3] bg-white p-2.5 text-xs"
+              className="mt-2.5 flex flex-col gap-1 border-l-2 border-[#255384] pl-3 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium text-[#1D1D1B]">
-                  Калибровка потенциала (для руководителя):
+                <span className="font-medium text-[#111827]">
+                  Калибровка потенциала:
                 </span>
                 {detail.excluded ? (
-                  <Badge
-                    variant="outline"
-                    className="border-[#E5E5E3] bg-[#F7F7F6] text-[#4A4A46]"
-                  >
+                  <span className="text-[11px] font-medium text-[#6B7280]">
                     Снят на время What-If исключения
-                  </Badge>
+                  </span>
                 ) : managerPotential.status === "calibration_candidate" ? (
-                  <Badge className="border border-[#2C5985] bg-[#E8EFF7] text-[#132B4A] hover:bg-[#E8EFF7]">
+                  <span className="inline-flex items-center gap-1 rounded bg-[#DCE8F7] px-1.5 py-0.5 text-[11px] font-semibold text-[#1E3A5F]">
                     <Award className="size-3" />
                     Кандидат ({employee.grade} -&gt; {managerPotential.nextGrade})
-                  </Badge>
+                  </span>
                 ) : (
-                  <Badge className="border border-[#D97706] bg-[#FEF3C7] text-[#78350F] hover:bg-[#FEF3C7]">
-                    Заблокировано TTL ({employee.grade} -&gt;{" "}
-                    {managerPotential.nextGrade})
-                  </Badge>
+                  <span className="inline-flex items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
+                    Блок TTL ({employee.grade} -&gt; {managerPotential.nextGrade})
+                  </span>
                 )}
               </div>
-              <p className="mt-1 text-[11px] text-[#4A4A46]">
-                Только повод для калибровочной комиссии; не дает автоматического
-                повышения без бизнес-результата и бюджета ФОТ.
+              <p className="text-[11px] text-[#6B7280]">
+                Не дает автоматического повышения без бизнес-результата и ФОТ.
               </p>
             </div>
           )}
         </SheetHeader>
 
         <div className="flex flex-col gap-5 p-5">
-          {/* 1-on-1 agenda generator */}
-          <div className="flex flex-col gap-2 rounded-lg border border-[#E5E5E3] bg-[#F7F7F6] p-3">
+          {/* Compact 1-on-1 action strip (collapsed preview by default so bars sit at top) */}
+          <div className="flex flex-col gap-2 border-b border-[#EAEAEA] pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button
                 type="button"
                 size="sm"
                 data-testid="copy-agenda-btn"
                 onClick={handleCopyAgenda}
-                className="h-8 bg-[#1D1D1B] text-xs text-white hover:bg-[#1D1D1B]/90"
+                className="h-8 min-w-[235px] bg-[#111827] text-xs font-medium text-white hover:bg-[#1F2937]"
               >
-                {copied ? (
-                  <>
-                    <Check className="size-3.5" />
-                    Скопировано в буфер
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-3.5" />
-                    Скопировать черновик повестки 1-on-1
-                  </>
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  {copied ? (
+                    <motion.span
+                      key="copied"
+                      initial={{ opacity: 0, scale: 0.92 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.92 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <Check className="size-3.5 text-[#4ADE80]" />
+                      Скопировано
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="copy"
+                      initial={{ opacity: 0, scale: 0.92 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.92 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <Copy className="size-3.5" />
+                      Скопировать повестку 1-on-1
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </Button>
 
               <Button
@@ -295,7 +285,7 @@ export function EmployeeDrawer({
                 size="sm"
                 data-testid="toggle-agenda-preview-btn"
                 onClick={() => setShowAgendaPreview((prev) => !prev)}
-                className="h-7 px-2 text-xs text-[#4A4A46] hover:bg-white hover:text-[#1D1D1B]"
+                className="h-8 px-2 text-xs text-[#6B7280] hover:bg-[#F4F4F5] hover:text-[#111827]"
               >
                 {showAgendaPreview ? (
                   <>
@@ -304,7 +294,7 @@ export function EmployeeDrawer({
                   </>
                 ) : (
                   <>
-                    Предпросмотр повестки
+                    Предпросмотр
                     <ChevronDown className="size-3.5" />
                   </>
                 )}
@@ -314,44 +304,51 @@ export function EmployeeDrawer({
             {copyUnavailable && (
               <p
                 data-testid="copy-agenda-fallback-note"
-                className="text-[11px] font-medium text-[#78350F]"
+                className="text-[11px] font-medium text-[#92400E]"
               >
                 Буфер обмена недоступен - скопируйте текст ниже вручную
               </p>
             )}
 
-            {showAgendaPreview && (
-              <pre
-                data-testid="agenda-preview"
-                className="max-h-56 overflow-y-auto rounded border border-[#E5E5E3] bg-white p-2.5 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#1D1D1B]"
-              >
-                {agendaText}
-              </pre>
-            )}
+            <AnimatePresence initial={false}>
+              {showAgendaPreview && (
+                <motion.pre
+                  key="agenda-preview"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                  data-testid="agenda-preview"
+                  className="max-h-52 overflow-y-auto rounded-md border border-[#EAEAEA] bg-[#FAFAFA] p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#111827]"
+                >
+                  {agendaText}
+                </motion.pre>
+              )}
+            </AnimatePresence>
           </div>
 
-          {/* Priority gap competencies (Fact vs Target) */}
+          {/* Priority gap competencies (Visual Fact vs Target FIRST) */}
           <section
             aria-label="Факт и Цель по разрывам"
-            className="flex flex-col gap-2.5"
+            className="flex flex-col gap-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#1D1D1B]">
-                Факт vs Цель: разрывы к грейду ({gapRows.length})
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#111827]">
+                Факт vs Цель: разрывы ({gapRows.length})
               </h3>
-              <span className="text-[11px] text-[#4A4A46]">
-                Шкала 0-4 · отметка = цель грейда
+              <span className="text-[11px] text-[#6B7280]">
+                Шкала 0-4 · метка = цель
               </span>
             </div>
 
             {gapRows.length === 0 ? (
-              <p className="rounded-md border border-[#B0CCE9] bg-[#E8EFF7]/40 p-3 text-xs font-medium text-[#132B4A]">
+              <p className="rounded-md bg-[#F3F6FA] px-3 py-2.5 text-xs font-medium text-[#1E3A5F]">
                 Все компетенции текущего грейда закрыты без разрывов.
               </p>
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col divide-y divide-[#EAEAEA] border-y border-[#EAEAEA]">
                 {gapRows.map((row) => {
-                  const factPercent = (row.score / 4) * 100;
+                  const factRatio = row.score / 4;
                   const targetPercent = (row.target / 4) * 100;
                   const isCoreCritical =
                     row.criticality === "core" && row.gap >= 2;
@@ -359,79 +356,73 @@ export function EmployeeDrawer({
                   return (
                     <div
                       key={row.competencyId}
-                      className="flex flex-col gap-1.5 rounded-md border border-[#E5E5E3] bg-white p-2.5"
+                      className="flex flex-col gap-2 py-3"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <button
                             type="button"
                             onClick={() => onSelectCompetency(row.competencyId)}
-                            className="text-left text-xs font-medium leading-snug text-[#1D1D1B] underline-offset-2 hover:text-[#2C5985] hover:underline focus-visible:ring-2 focus-visible:ring-[#2C5985]"
+                            className="text-left text-xs font-medium leading-snug text-[#111827] underline-offset-2 hover:text-[#255384] hover:underline focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                             title="Открыть шкалу BARS 0-4 по компетенции"
                           >
                             {row.competencyName}
                           </button>
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#4A4A46]">
-                            <span>{categoryNameById.get(row.categoryId)}</span>
-                            <span>·</span>
-                            <span>
-                              {row.criticality === "core"
-                                ? "Ядро"
-                                : "Специализация"}
-                            </span>
-                            <span>·</span>
+                          <div className="text-[11px] text-[#6B7280]">
+                            {categoryNameById.get(row.categoryId)} ·{" "}
+                            {row.criticality === "core"
+                              ? "Ядро"
+                              : "Специализация"}{" "}
+                            ·{" "}
                             <span
-                              className={cn(
-                                row.isStale ? "font-medium text-[#78350F]" : ""
-                              )}
+                              className={
+                                row.isStale ? "font-medium text-[#92400E]" : ""
+                              }
                             >
                               TTL {row.ttlMonths} мес.
-                              {row.isStale ? " (просрочен)" : " (актуально)"}
+                              {row.isStale ? " (просрочен)" : ""}
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <span className="text-xs font-semibold text-[#1D1D1B]">
-                            Факт {row.score} / Цель {row.target}
+                        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums">
+                          <span className="text-xs font-medium text-[#374151]">
+                            {row.score} / {row.target}
                           </span>
-                          {isCoreCritical ? (
-                            <Badge className="border border-[#B91C1C] bg-[#FEE2E2] text-[11px] font-bold text-[#7F1D1D] hover:bg-[#FEE2E2]">
-                              -{row.gap}
-                            </Badge>
-                          ) : (
-                            <Badge className="border border-[#D97706] bg-[#FEF3C7] text-[11px] font-semibold text-[#78350F] hover:bg-[#FEF3C7]">
-                              -{row.gap}
-                            </Badge>
-                          )}
+                          <span
+                            className={cn(
+                              "inline-flex items-center rounded px-1.5 py-0.5 text-[11px] leading-none font-semibold",
+                              isCoreCritical
+                                ? "bg-[#FEE2E2] text-[#991B1B]"
+                                : "bg-[#FEF3C7] text-[#92400E]"
+                            )}
+                          >
+                            -{row.gap}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Horizontal Fact vs Target bar with protruding target tick outside overflow-hidden */}
-                      <div className="pt-1">
-                        <div className="relative h-2.5 w-full">
-                          <div className="h-full w-full overflow-hidden rounded-full bg-[#F4F4F2]">
-                            <div
-                              className={cn(
-                                "bar-fill-transition h-full rounded-full",
-                                isCoreCritical ? "bg-[#B91C1C]" : "bg-[#6B93BC]"
-                              )}
-                              style={{ width: `${factPercent}%` }}
-                            />
-                          </div>
-                          <div
-                            title={`Цель грейда: ${row.target}`}
-                            className="absolute -top-0.5 -bottom-0.5 z-10 w-1 rounded-xs bg-[#1D1D1B] ring-1 ring-white"
-                            style={{ left: `calc(${targetPercent}% - 2px)` }}
+                      {/* GPU-composited scaleX animated Fact vs Target bar */}
+                      <div className="relative h-2 w-full">
+                        <div className="h-full w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: factRatio }}
+                            transition={{
+                              duration: 0.34,
+                              ease: [0.23, 1, 0.32, 1],
+                            }}
+                            className={cn(
+                              "h-full w-full origin-left rounded-full",
+                              isCoreCritical ? "bg-[#DC2626]" : "bg-[#255384]"
+                            )}
                           />
                         </div>
-                        <div className="mt-1 flex justify-between font-mono text-[10px] text-[#4A4A46]">
-                          <span>0</span>
-                          <span>1</span>
-                          <span>2</span>
-                          <span>3</span>
-                          <span>4</span>
-                        </div>
+                        <div
+                          title={`Цель грейда: ${row.target}`}
+                          className="absolute -top-0.5 -bottom-0.5 z-10 w-0.5 rounded-xs bg-[#111827] ring-1 ring-white"
+                          style={{ left: `calc(${targetPercent}% - 1px)` }}
+                        />
                       </div>
                     </div>
                   );
@@ -440,18 +431,18 @@ export function EmployeeDrawer({
             )}
           </section>
 
-          {/* Level 3-4 peers for exchange of experience (ABOVE closed Gap 0 list) */}
+          {/* Level 3-4 peers for exchange of experience */}
           <section
             aria-label="Коллеги уровня 3-4 для обмена опытом"
             className="flex flex-col gap-2.5"
           >
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1B]">
-              <Users className="size-4 text-[#2C5985]" />
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#111827]">
+              <Users className="size-4 text-[#6B7280]" />
               Коллеги уровня 3-4 для обмена опытом
             </h3>
 
             {gapRows.length === 0 && growthLevel2Rows.length === 0 ? (
-              <p className="rounded-md border border-[#E5E5E3] bg-[#F7F7F6] p-3 text-xs text-[#4A4A46]">
+              <p className="text-xs text-[#6B7280]">
                 Все компетенции текущего грейда закрыты без разрывов, и все
                 компетенции Ядра находятся на уровне 3+.
               </p>
@@ -460,37 +451,31 @@ export function EmployeeDrawer({
                 {gapRows.map((row) => (
                   <div
                     key={row.competencyId}
-                    className="rounded-md border border-[#E5E5E3] bg-white p-2.5 text-xs"
+                    className="flex flex-col gap-1 border-b border-[#F3F4F6] pb-2.5 text-xs last:border-b-0"
                   >
-                    <div className="font-medium text-[#1D1D1B]">
+                    <div className="font-medium text-[#111827]">
                       <button
                         type="button"
                         onClick={() => onSelectCompetency(row.competencyId)}
-                        className="text-left underline-offset-2 hover:text-[#2C5985] hover:underline"
+                        className="text-left underline-offset-2 hover:text-[#255384] hover:underline"
                       >
                         {row.competencyName}
                       </button>{" "}
-                      <span className="text-[#4A4A46]">
-                        (разрыв -{row.gap})
-                      </span>
+                      <span className="text-[#6B7280]">(разрыв -{row.gap})</span>
                     </div>
-                    <div className="mt-1.5 text-[#4A4A46]">
+                    <div className="text-[#4B5563]">
                       {row.peerExperts.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
-                          {row.peerExperts.map((peer) => (
-                            <Badge
-                              key={peer.id}
-                              variant="outline"
-                              className="border-[#B0CCE9] bg-[#E8EFF7] text-[11px] font-medium text-[#132B4A]"
-                            >
-                              {roleMode === "manager"
-                                ? `${peer.name} (уровень ${peer.score})`
-                                : peer.name}
-                            </Badge>
-                          ))}
-                        </div>
+                        <p className="leading-relaxed text-[#374151]">
+                          {row.peerExperts
+                            .map((peer) =>
+                              roleMode === "manager"
+                                ? `${peer.name} (${peer.score})`
+                                : peer.name
+                            )
+                            .join(" · ")}
+                        </p>
                       ) : (
-                        <span className="font-medium text-[#78350F]">
+                        <span className="font-medium text-[#92400E]">
                           Нет доступных носителей уровня 3+ в активном составе
                         </span>
                       )}
@@ -499,46 +484,41 @@ export function EmployeeDrawer({
                 ))}
 
                 {growthLevel2Rows.length > 0 && (
-                  <div className="flex flex-col gap-2">
-                    <h4 className="text-xs font-semibold text-[#132B4A]">
+                  <div className="mt-1 flex flex-col gap-2 border-t border-[#EAEAEA] pt-3">
+                    <h4 className="text-xs font-semibold text-[#111827]">
                       Зоны роста на уровень 3 (коллеги 3-4)
                     </h4>
                     {growthLevel2Rows.map((row) => (
                       <div
                         key={row.competencyId}
-                        className="rounded-md border border-[#E5E5E3] bg-[#F7F7F6]/60 p-2.5 text-xs"
+                        className="flex flex-col gap-0.5 text-xs"
                       >
-                        <div className="font-medium text-[#1D1D1B]">
+                        <div className="font-medium text-[#111827]">
                           <button
                             type="button"
                             onClick={() => onSelectCompetency(row.competencyId)}
-                            className="text-left underline-offset-2 hover:text-[#2C5985] hover:underline"
+                            className="text-left underline-offset-2 hover:text-[#255384] hover:underline"
                           >
                             {row.competencyName}
                           </button>{" "}
-                          <span className="text-[#4A4A46]">
+                          <span className="text-[#6B7280]">
                             (уровень {row.score} -&gt; 3)
                           </span>
                         </div>
-                        <div className="mt-1.5 text-[#4A4A46]">
+                        <div className="text-[#4B5563]">
                           {row.peerExperts.length > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              {row.peerExperts.map((peer) => (
-                                <Badge
-                                  key={peer.id}
-                                  variant="outline"
-                                  className="border-[#B0CCE9] bg-[#E8EFF7] text-[11px] font-medium text-[#132B4A]"
-                                >
-                                  {roleMode === "manager"
-                                    ? `${peer.name} (уровень ${peer.score})`
-                                    : peer.name}
-                                </Badge>
-                              ))}
-                            </div>
+                            <p className="leading-relaxed text-[#374151]">
+                              {row.peerExperts
+                                .map((peer) =>
+                                  roleMode === "manager"
+                                    ? `${peer.name} (${peer.score})`
+                                    : peer.name
+                                )
+                                .join(" · ")}
+                            </p>
                           ) : (
-                            <span className="font-medium text-[#78350F]">
-                              Нет доступных носителей уровня 3+ в активном
-                              составе
+                            <span className="font-medium text-[#92400E]">
+                              Нет доступных носителей уровня 3+ в активном составе
                             </span>
                           )}
                         </div>
@@ -554,68 +534,65 @@ export function EmployeeDrawer({
           {closedRows.length > 0 && (
             <section
               aria-label="Закрытые компетенции без разрыва"
-              className="flex flex-col gap-2"
+              className="flex flex-col gap-2 border-t border-[#EAEAEA] pt-4"
             >
-              <h3 className="text-sm font-semibold text-[#1D1D1B]">
-                Закрытые компетенции текущего грейда ({closedRows.length})
+              <h3 className="text-sm font-semibold text-[#111827]">
+                Закрытые компетенции ({closedRows.length})
               </h3>
 
-              <div className="flex flex-col divide-y divide-[#E5E5E3] rounded-md border border-[#E5E5E3] bg-white">
+              <div className="flex flex-col divide-y divide-[#F3F4F6]">
                 {closedRows.map((row) => {
-                  const factPercent = (row.score / 4) * 100;
+                  const factRatio = row.score / 4;
                   const targetPercent = (row.target / 4) * 100;
                   const aboveTarget = row.score - row.target;
 
                   return (
                     <div
                       key={row.competencyId}
-                      className="flex flex-col gap-1 px-2.5 py-2"
+                      className="flex flex-col gap-1 py-2"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => onSelectCompetency(row.competencyId)}
-                            className="text-left text-xs font-medium text-[#1D1D1B] underline-offset-2 hover:text-[#2C5985] hover:underline focus-visible:ring-2 focus-visible:ring-[#2C5985]"
+                            className="truncate text-left text-xs font-medium text-[#111827] underline-offset-2 hover:text-[#255384] hover:underline"
                           >
                             {row.competencyName}
                           </button>
-                          <span className="text-[11px] text-[#4A4A46]">
-                            ·{" "}
-                            {row.criticality === "core"
-                              ? "Ядро"
-                              : "Спец."}
+                          <span className="shrink-0 text-[11px] text-[#6B7280]">
+                            · {row.criticality === "core" ? "Ядро" : "Спец."}
                             {row.isStale ? " · TTL просрочен" : ""}
                           </span>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <span className="text-xs font-semibold text-[#1D1D1B]">
+                        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums">
+                          <span className="text-xs font-medium text-[#111827]">
                             {row.score} / {row.target}
                           </span>
                           {aboveTarget > 0 ? (
-                            <Badge className="border border-[#2C5985] bg-[#E8EFF7] text-[11px] font-semibold text-[#132B4A] hover:bg-[#E8EFF7]">
-                              Выше цели (+{aboveTarget})
-                            </Badge>
+                            <span className="rounded bg-[#DCE8F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#1E3A5F]">
+                              +{aboveTarget}
+                            </span>
                           ) : (
-                            <Badge className="border border-[#B0CCE9] bg-[#E8EFF7] text-[11px] font-medium text-[#132B4A] hover:bg-[#E8EFF7]">
-                              Цель закрыта
-                            </Badge>
+                            <span className="text-[11px] text-[#6B7280]">
+                              В норме
+                            </span>
                           )}
                         </div>
                       </div>
 
                       <div className="relative h-1.5 w-full">
-                        <div className="h-full w-full overflow-hidden rounded-full bg-[#F4F4F2]">
+                        <div className="h-full w-full overflow-hidden rounded-full bg-[#F3F4F6]">
                           <div
-                            className="bar-fill-transition h-full rounded-full bg-[#2C5985]"
-                            style={{ width: `${factPercent}%` }}
+                            className="bar-fill-transition h-full w-full rounded-full bg-[#255384]"
+                            style={{ transform: `scaleX(${factRatio})` }}
                           />
                         </div>
                         <div
                           title={`Цель грейда: ${row.target}`}
-                          className="absolute -top-0.5 -bottom-0.5 z-10 w-1 rounded-xs bg-[#1D1D1B] ring-1 ring-white"
-                          style={{ left: `calc(${targetPercent}% - 2px)` }}
+                          className="absolute -top-0.5 -bottom-0.5 z-10 w-0.5 rounded-xs bg-[#111827] ring-1 ring-white"
+                          style={{ left: `calc(${targetPercent}% - 1px)` }}
                         />
                       </div>
                     </div>
@@ -628,50 +605,37 @@ export function EmployeeDrawer({
           {/* Confirming artifacts */}
           <section
             aria-label="Ключевые подтверждающие артефакты"
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-2 border-t border-[#EAEAEA] pt-4"
           >
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1B]">
-              <FileCheck2 className="size-4 text-[#2C5985]" />
-              Ключевые подтверждающие артефакты ({detail.artifacts.length})
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#111827]">
+              <FileCheck2 className="size-4 text-[#6B7280]" />
+              Подтверждающие артефакты ({detail.artifacts.length})
             </h3>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col divide-y divide-[#F3F4F6]">
               {detail.artifacts.map((art) => (
-                <div
-                  key={art.id}
-                  className="rounded-md border border-[#E5E5E3] bg-white p-2.5 text-xs"
-                >
+                <div key={art.id} className="py-2 text-xs">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-medium text-[#1D1D1B]">
+                    <span className="font-medium text-[#111827]">
                       {art.title}
                     </span>
-                    <span className="shrink-0 text-[11px] text-[#4A4A46]">
+                    <span className="shrink-0 text-[11px] text-[#6B7280] tabular-nums">
                       {formatRuDate(art.date)}
                     </span>
                   </div>
-                  <div className="mt-1 text-[11px] text-[#4A4A46]">
-                    Тип: {art.type}
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {art.competencyIds.map((compId) => (
-                      <Badge
-                        key={compId}
-                        variant="outline"
-                        className="border-[#E5E5E3] bg-[#F7F7F6] text-[10px] text-[#4A4A46]"
-                      >
-                        {competencyNameById.get(compId) ?? compId}
-                      </Badge>
-                    ))}
+                  <div className="mt-0.5 text-[11px] text-[#6B7280]">
+                    {art.type} ·{" "}
+                    {art.competencyIds
+                      .map((compId) => competencyNameById.get(compId) ?? compId)
+                      .join(", ")}
                   </div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Calm ethics footer */}
-          <p className="rounded-md border border-[#E5E5E3] bg-[#F7F7F6] px-3 py-2 text-xs text-[#4A4A46]">
-            Используется для 1-on-1, развития и калибровки, а не для
-            депремирования.
+          <p className="border-t border-[#EAEAEA] pt-3 text-[11px] text-[#6B7280]">
+            Используется для 1-on-1, развития и калибровки, а не для депремирования.
           </p>
         </div>
       </SheetContent>

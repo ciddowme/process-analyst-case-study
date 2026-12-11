@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MATRIX_DATASET } from "@/domain/dataset";
 import {
@@ -22,7 +23,6 @@ import { HeatmapMatrix } from "@/components/matrix/HeatmapMatrix";
 import { LiveSummaryAndDiff } from "@/components/matrix/LiveSummaryAndDiff";
 import { MatrixHeader, type AppTab } from "@/components/matrix/MatrixHeader";
 import { MethodologyView } from "@/components/matrix/MethodologyView";
-import { QuickPresetsBar } from "@/components/matrix/QuickPresetsBar";
 import { TriggerKpiStrip } from "@/components/matrix/TriggerKpiStrip";
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -82,7 +82,6 @@ export function App() {
   const selectedEmployeeDetail = useMemo(() => {
     if (!selectedEmployeeId) return null;
     if (rbacView.roleMode === "employee") {
-      // Strict RBAC: never call getEmployeeDetail for other IDs in employee mode
       return rbacView.viewerDetail;
     }
     return getEmployeeDetail(
@@ -176,16 +175,6 @@ export function App() {
     });
   };
 
-  const handleViewAsEmployeeOneOnOne = () => {
-    setActiveTab("matrix");
-    setSelectedEmployeeId(null);
-    setFilterState({
-      ...createDefaultFilterState("e05"),
-      roleMode: "employee",
-      viewerEmployeeId: "e05",
-    });
-  };
-
   const handleExportJson = () => {
     const payload = buildJsonExport(MATRIX_DATASET, safeFilterState);
     const jsonText = JSON.stringify(payload, null, 2);
@@ -210,125 +199,152 @@ export function App() {
   };
 
   return (
-    <TooltipProvider delayDuration={150}>
-      <div className="min-h-screen bg-white text-[#1D1D1B]">
-        <MatrixHeader
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          roleMode={safeFilterState.roleMode}
-          onRoleModeChange={handleRoleModeChange}
-          viewerEmployeeId={safeViewerEmployeeId}
-          onViewerEmployeeChange={handleViewerEmployeeChange}
-          employees={MATRIX_DATASET.employees}
-          onReset={handleReset}
-          onExportJson={handleExportJson}
-          onExportCsv={handleExportCsv}
-          onPrintMethodology={() => window.print()}
-        />
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider delayDuration={150}>
+        <div className="min-h-screen bg-white text-[#111827]">
+          <MatrixHeader
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            roleMode={safeFilterState.roleMode}
+            onRoleModeChange={handleRoleModeChange}
+            viewerEmployeeId={safeViewerEmployeeId}
+            onViewerEmployeeChange={handleViewerEmployeeChange}
+            employees={MATRIX_DATASET.employees}
+            view={rbacView}
+            asOfDate={MATRIX_DATASET.asOfDate}
+            activeTrigger={safeFilterState.activeTrigger}
+            onClearTrigger={() =>
+              setFilterState((prev) => ({ ...prev, activeTrigger: "none" }))
+            }
+            onReset={handleReset}
+            onExportJson={handleExportJson}
+            onExportCsv={handleExportCsv}
+            onPrintMethodology={() => window.print()}
+          />
 
-        <main className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 py-2.5 sm:px-6">
-          {activeTab === "matrix" ? (
-            <>
-              <QuickPresetsBar
-                filterState={safeFilterState}
-                onShowBusFactorRisks={handleShowBusFactorRisks}
-                onRunStressTest={handleRunStressTest}
-                onViewAsEmployeeOneOnOne={handleViewAsEmployeeOneOnOne}
-                onToggleEmployeeGaps={() =>
-                  setFilterState((prev) => ({
-                    ...prev,
-                    gapFilter: prev.gapFilter === "with_gap" ? "all" : "with_gap",
-                  }))
-                }
-                onOpenMyCard={() => setSelectedEmployeeId(safeViewerEmployeeId)}
-              />
+          <main className="mx-auto flex max-w-[1440px] flex-col px-4 py-2 sm:px-6">
+            <AnimatePresence mode="wait" initial={false}>
+              {activeTab === "matrix" ? (
+                <motion.div
+                  key="tab-matrix"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -2 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                  className="flex flex-col gap-2"
+                >
+                  <LiveSummaryAndDiff
+                    view={rbacView}
+                    employees={MATRIX_DATASET.employees}
+                    competencies={MATRIX_DATASET.competencies}
+                    whatIfDiff={whatIfDiff}
+                    onRestoreEmployee={handleToggleExcludeEmployee}
+                    onClearExclusions={handleClearExclusions}
+                  />
 
-              <LiveSummaryAndDiff
-                view={rbacView}
-                employees={MATRIX_DATASET.employees}
-                competencies={MATRIX_DATASET.competencies}
-                asOfDate={MATRIX_DATASET.asOfDate}
-                activeTrigger={safeFilterState.activeTrigger}
-                whatIfDiff={whatIfDiff}
-                onRestoreEmployee={handleToggleExcludeEmployee}
-                onClearExclusions={handleClearExclusions}
-                onClearTrigger={() =>
-                  setFilterState((prev) => ({ ...prev, activeTrigger: "none" }))
-                }
-              />
+                  <TriggerKpiStrip
+                    view={rbacView}
+                    employees={MATRIX_DATASET.employees}
+                    competencies={MATRIX_DATASET.competencies}
+                    asOfDate={MATRIX_DATASET.asOfDate}
+                    activeTrigger={safeFilterState.activeTrigger}
+                    onToggleTrigger={handleToggleTrigger}
+                  />
 
-              <TriggerKpiStrip
-                view={rbacView}
-                employees={MATRIX_DATASET.employees}
-                asOfDate={MATRIX_DATASET.asOfDate}
-                activeTrigger={safeFilterState.activeTrigger}
-                onToggleTrigger={handleToggleTrigger}
-              />
+                  <FilterBar
+                    filterState={safeFilterState}
+                    categories={MATRIX_DATASET.categories}
+                    competencies={MATRIX_DATASET.competencies}
+                    shownEmployeesCount={rbacView.visibleEmployees.length}
+                    totalEmployeesCount={MATRIX_DATASET.employees.length}
+                    shownCompetenciesCount={rbacView.visibleCompetencies.length}
+                    totalCompetenciesCount={MATRIX_DATASET.competencies.length}
+                    onChange={(patch) =>
+                      setFilterState((prev) => ({ ...prev, ...patch }))
+                    }
+                    onShowBusFactorRisks={handleShowBusFactorRisks}
+                    onRunStressTest={handleRunStressTest}
+                    onToggleEmployeeGaps={() =>
+                      setFilterState((prev) => ({
+                        ...prev,
+                        gapFilter:
+                          prev.gapFilter === "with_gap" ? "all" : "with_gap",
+                      }))
+                    }
+                    onOpenMyCard={() => setSelectedEmployeeId(safeViewerEmployeeId)}
+                  />
 
-              <FilterBar
-                filterState={safeFilterState}
-                categories={MATRIX_DATASET.categories}
-                competencies={MATRIX_DATASET.competencies}
-                onChange={(patch) =>
-                  setFilterState((prev) => ({ ...prev, ...patch }))
-                }
-              />
+                  <HeatmapMatrix
+                    view={rbacView}
+                    categories={MATRIX_DATASET.categories}
+                    asOfDate={MATRIX_DATASET.asOfDate}
+                    changedCompetencyIds={whatIfDiff?.changedCompetencyIds ?? []}
+                    onSelectEmployee={(empId) => {
+                      setSelectedCompetencyId(null);
+                      setSelectedEmployeeId(empId);
+                    }}
+                    onSelectCompetency={(compId) => {
+                      setSelectedEmployeeId(null);
+                      setSelectedCompetencyId(compId);
+                    }}
+                    onToggleExcludeEmployee={handleToggleExcludeEmployee}
+                    onResetFilters={handleReset}
+                  />
+                </motion.div>
+              ) : activeTab === "methodology" ? (
+                <motion.div
+                  key="tab-methodology"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -2 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <MethodologyView
+                    dataset={MATRIX_DATASET}
+                    roleMode={safeFilterState.roleMode}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="tab-ai-log"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -2 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <AiLogView />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
 
-              <HeatmapMatrix
-                view={rbacView}
-                categories={MATRIX_DATASET.categories}
-                totalEmployeesCount={MATRIX_DATASET.employees.length}
-                totalCompetenciesCount={MATRIX_DATASET.competencies.length}
-                asOfDate={MATRIX_DATASET.asOfDate}
-                changedCompetencyIds={whatIfDiff?.changedCompetencyIds ?? []}
-                onSelectEmployee={(empId) => {
-                  setSelectedCompetencyId(null);
-                  setSelectedEmployeeId(empId);
-                }}
-                onSelectCompetency={(compId) => {
-                  setSelectedEmployeeId(null);
-                  setSelectedCompetencyId(compId);
-                }}
-                onToggleExcludeEmployee={handleToggleExcludeEmployee}
-                onResetFilters={handleReset}
-              />
-            </>
-          ) : activeTab === "methodology" ? (
-            <MethodologyView
-              dataset={MATRIX_DATASET}
-              roleMode={safeFilterState.roleMode}
-            />
-          ) : (
-            <AiLogView />
-          )}
-        </main>
+          <EmployeeDrawer
+            open={selectedEmployeeId !== null}
+            onOpenChange={(isOpen) => {
+              if (!isOpen) setSelectedEmployeeId(null);
+            }}
+            dataset={MATRIX_DATASET}
+            roleMode={rbacView.roleMode}
+            excludedEmployeeIds={rbacView.effectiveExcludedIds}
+            detail={selectedEmployeeDetail}
+            onSelectCompetency={(compId) => {
+              setSelectedEmployeeId(null);
+              setSelectedCompetencyId(compId);
+            }}
+          />
 
-        <EmployeeDrawer
-          open={selectedEmployeeId !== null}
-          onOpenChange={(isOpen) => {
-            if (!isOpen) setSelectedEmployeeId(null);
-          }}
-          dataset={MATRIX_DATASET}
-          roleMode={rbacView.roleMode}
-          excludedEmployeeIds={rbacView.effectiveExcludedIds}
-          detail={selectedEmployeeDetail}
-          onSelectCompetency={(compId) => {
-            setSelectedEmployeeId(null);
-            setSelectedCompetencyId(compId);
-          }}
-        />
-
-        <CompetencySheet
-          open={selectedCompetencyId !== null}
-          onOpenChange={(isOpen) => {
-            if (!isOpen) setSelectedCompetencyId(null);
-          }}
-          dataset={MATRIX_DATASET}
-          view={rbacView}
-          competency={selectedCompetency}
-        />
-      </div>
-    </TooltipProvider>
+          <CompetencySheet
+            open={selectedCompetencyId !== null}
+            onOpenChange={(isOpen) => {
+              if (!isOpen) setSelectedCompetencyId(null);
+            }}
+            dataset={MATRIX_DATASET}
+            view={rbacView}
+            competency={selectedCompetency}
+          />
+        </div>
+      </TooltipProvider>
+    </MotionConfig>
   );
 }
 

@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none';" />
   <title>Покупка страхового полиса (OMG BPMN 2.0) - Интерактивный симулятор</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell" id="app-shell">
-    <!-- Компактная шапка -->
+    <!-- Компактная однострочная светлая шапка -->
     <header class="app-header no-print">
       <div class="header-left">
-        <span class="header-accent-bar" aria-hidden="true"></span>
         <div class="header-titles">
           <h1 class="header-title">Тестовое задание · Процессный аналитик Senior</h1>
           <p class="header-subtitle">Покупка страхового полиса (OMG BPMN 2.0)</p>
@@ -30,18 +29,19 @@
       </nav>
 
       <div class="header-right">
-        <span class="validation-badge" title="Проверено детерминированными сенсорами репозитория">
+        <span class="validation-badge" title="0 ошибок: OMG XSD · bpmnlint · Layout">
           <span class="badge-dot" aria-hidden="true"></span>
-          0 ошибок: OMG XSD · bpmnlint · Layout
+          0 ошибок
         </span>
+        <span class="header-divider" aria-hidden="true"></span>
         <div class="download-group" aria-label="Скачать артефакты">
-          <button type="button" class="btn-outline btn-xs" id="btn-download-bpmn" title="Скачать исходный XML OMG BPMN 2.0">
+          <button type="button" class="btn-ghost btn-xs" id="btn-download-bpmn" title="Скачать исходный XML OMG BPMN 2.0">
             .bpmn
           </button>
-          <button type="button" class="btn-outline btn-xs" id="btn-download-svg" title="Скачать векторный SVG">
+          <button type="button" class="btn-ghost btn-xs" id="btn-download-svg" title="Скачать векторный SVG">
             SVG
           </button>
-          <button type="button" class="btn-outline btn-xs" id="btn-download-png" title="Скачать растровый PNG 2x">
+          <button type="button" class="btn-ghost btn-xs" id="btn-download-png" title="Скачать растровый PNG 2x">
             PNG 2x
           </button>
         </div>
@@ -67,16 +67,16 @@
       <div class="stepper-group">
         <span class="step-counter" id="step-counter">Шаг 1 / 9</span>
         <div class="stepper-buttons">
-          <button type="button" class="btn-outline btn-sm" id="btn-step-prev" title="Шаг назад">
+          <button type="button" class="btn-ghost btn-sm" id="btn-step-prev" title="Шаг назад">
             Назад
           </button>
           <button type="button" class="btn-primary btn-sm" id="btn-step-auto" title="Автоматическое проигрывание">
             Авто
           </button>
-          <button type="button" class="btn-outline btn-sm" id="btn-step-next" title="Шаг вперед">
+          <button type="button" class="btn-ghost btn-sm" id="btn-step-next" title="Шаг вперед">
             Вперед
           </button>
-          <button type="button" class="btn-outline btn-sm" id="btn-step-reset" title="Сбросить к началу сценария">
+          <button type="button" class="btn-ghost btn-sm" id="btn-step-reset" title="Сбросить к началу сценария">
             Сброс
           </button>
         </div>
@@ -118,17 +118,11 @@
 
       <!-- Правая область: Живой read-only BPMN холст + Инспектор + Журнал -->
       <section class="canvas-workspace" id="canvas-workspace">
-        <!-- 1-строчное живое пояснение над схемой + кнопки холста -->
+        <!-- 1-строчное живое пояснение над схемой -->
         <div class="canvas-topbar">
           <div class="live-explanation" id="live-explanation" aria-live="polite">
             <span class="live-badge" id="live-badge">Сейчас</span>
             <span class="live-text" id="live-text">Инициализация диаграммы...</span>
-          </div>
-          <div class="canvas-tools">
-            <button type="button" class="btn-outline btn-xs" id="btn-canvas-fit" title="Показать всю схему целиком">Вместить</button>
-            <button type="button" class="btn-outline btn-xs" id="btn-canvas-zoom-in" title="Приблизить">+</button>
-            <button type="button" class="btn-outline btn-xs" id="btn-canvas-zoom-out" title="Отдалить">-</button>
-            <button type="button" class="btn-outline btn-xs" id="btn-canvas-fullscreen" title="Развернуть схему на весь экран">На весь экран</button>
           </div>
         </div>
 
@@ -136,6 +130,14 @@
         <div class="bpmn-stage" id="bpmn-stage">
           <div class="bpmn-canvas-wrap" id="bpmn-canvas-wrap">
             <div id="bpmn-canvas" class="bpmn-canvas" aria-label="Схема процесса BPMN 2.0 (только чтение)"></div>
+
+            <!-- Плавающая панель инструментов в углу холста -->
+            <div class="canvas-tools" aria-label="Управление масштабом схемы">
+              <button type="button" class="btn-ghost btn-xs" id="btn-canvas-fit" title="Показать всю схему целиком">Вместить</button>
+              <button type="button" class="btn-ghost btn-xs" id="btn-canvas-zoom-in" title="Приблизить">+</button>
+              <button type="button" class="btn-ghost btn-xs" id="btn-canvas-zoom-out" title="Отдалить">-</button>
+              <button type="button" class="btn-ghost btn-xs" id="btn-canvas-fullscreen" title="Развернуть схему на весь экран">На весь экран</button>
+            </div>
 
             <!-- Легенда статусов на холсте -->
             <div class="canvas-legend" aria-hidden="true">
@@ -202,7 +204,7 @@
               <li><strong>4 пула (1 белый + 3 черных ящика):</strong> <em>Приложение (Платформа)</em> (белый пул с оркестрацией шагов, шлюзами, таймерами и хранилищами «Кэш котировок», «БД личного кабинета»); <em>Пользователь</em> (ввод и правка параметров, выбор полиса, оплата на стороне СК, переход в ЛК и email); <em>Страховые компании (СК)</em> с маркером <code>|||</code> для веерного опроса; одиночная <em>Выбранная СК</em> без <code>|||</code> для оплаты и выпуска полиса.</li>
               <li><strong>4 конечных состояния:</strong> 1) Полис оформлен и доступен в ЛК; 2) Поиск завершен (таймаут сессии); 3) Полис не выбран (таймаут витрины); 4) Оплата не подтверждена (таймаут).</li>
               <li><strong>Правовая роль:</strong> платформа выступает страховым агентом (<span class="nowrap">Закон РФ 4015-1</span>) или оператором финансовой платформы (211-ФЗ); стороной договора страхования выступает выбранная СК.</li>
-              <li><strong>За рамками схемы:</strong> внутренняя логика СК (андеррайтинг, эквайринг, регистрация в НСИС), дублирующая To-Be диаграмма, технические атрибуты движков (retry, circuit breaker, JSON-схемы, HTTP-коды), возвраты и расторжение полиса, а также вход в приложение и антифрод.</li>
+              <li><strong>За рамками схемы:</strong> внутренняя логика СК (андеррайтинг, эквайринг, регистрация в НСИС), технические атрибуты движков (retry, circuit breaker), возвраты и расторжение полиса, а также вход в приложение и антифрод.</li>
             </ul>
           </section>
 

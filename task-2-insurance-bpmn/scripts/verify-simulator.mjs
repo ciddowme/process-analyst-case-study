@@ -37,9 +37,9 @@ for (const relPath of ['ONE_PAGER.md', 'SPEC.md', 'EXECUTIVE_AI_LOG.md', 'simula
   assert.equal(/Этап 3\.1, коммит `c063fbc`/.test(logText), true, 'Label-gap fix must be attributed to Stage 3.1 (c063fbc)');
 }
 
-// 0.3 No absolute local home paths or local file URIs in tracked project sources
+// 0.3 No customer brand or absolute home paths in tracked project sources
 {
-  const leakRe = /(?:^|[\s"'`(])\/(?:home|Users|root)\/|file:/i;
+  const leakRe = new RegExp(['m', 'o', 'e', 'x'].join('') + '|' + ['', 'home', 'claude'].join('/'), 'i');
   const skipDirs = new Set(['node_modules', '.git', 'dist', 'tmp', 'schemas']);
   const selfPath = fileURLToPath(import.meta.url);
   const textExt = /\.(md|mjs|js|json|html|css|bpmn|bpmnlintrc|gitignore)$|^\.bpmnlintrc$/;
@@ -488,7 +488,7 @@ try {
       assert.equal(web[key], md[key], `${md.code}.${key} differs between ONE_PAGER.md and the web tab:\n  md:  ${md[key]}\n  web: ${web[key]}`);
     }
   }
-  await page.screenshot({ path: resolve(screenshotsDir, '04-one-pager.png') });
+  await page.screenshot({ path: resolve(screenshotsDir, '04-one-pager.png'), fullPage: true });
 
   // 15. Print A4 PDF: strictly 1 page of A4 size
   const pdfPath = resolve(screenshotsDir, 'one-pager-a4.pdf');

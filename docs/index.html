@@ -3,334 +3,368 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>Тестовое задание · Процессный аналитик Senior</title>
   <link rel="icon" href="data:," />
   <style>
-    :root {
-      --bg: #f7f8fa;
-      --surface: #ffffff;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #4b5563;
-      --subtle: #6b7280;
-      --accent: #e30613;
-      --accent-hover: #c20510;
-      --accent-soft: #fef2f2;
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("./assets/fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
     }
-    * { box-sizing: border-box; }
+
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("./assets/fonts/inter-cyrillic-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+    }
+
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("./assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    }
+
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border: #eaeaea;
+      --cta-bg: #111827;
+      --cta-hover: #1f2937;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
+      font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
+
     .header {
-      background: var(--surface);
       border-bottom: 1px solid var(--border);
+      background: var(--bg);
     }
+
     .header-inner {
-      max-width: 1200px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 18px 24px;
+      padding: 16px 24px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .accent-bar {
-      width: 4px;
-      height: 36px;
-      border-radius: 2px;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-    .brand h1 {
+
+    .header-title {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
+      font-size: 16px;
       font-weight: 600;
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-    }
-    .repo-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
+      letter-spacing: -0.015em;
       color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border);
+    }
+
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .ghost-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
       text-decoration: none;
+      transition: background-color 150ms ease, color 150ms ease;
+      white-space: nowrap;
     }
-    .repo-link:hover { background: var(--bg); }
-    .container {
-      max-width: 1200px;
+
+    .ghost-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 32px 24px 48px;
+      padding: 52px 24px 56px;
     }
-    .intro {
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: 15px;
-      max-width: 880px;
-    }
-    .grid {
+
+    .split {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 24px;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: stretch;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+
+    .col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      gap: 28px;
     }
-    .card-kicker {
+
+    .col + .col {
+      border-left: 1px solid var(--border);
+      padding-left: 48px;
+    }
+
+    .kicker {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 3px 9px;
-      border-radius: 6px;
-      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
     }
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .card p {
-      margin: 0 0 16px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .points {
-      margin: 0 0 20px;
-      padding-left: 18px;
-      font-size: 13.5px;
+
+    .col h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
       color: var(--text);
     }
-    .points li { margin-bottom: 6px; }
-    .card-footer {
+
+    .summary {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .meta-line {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .col-actions {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-    }
+
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 16px;
-      border-radius: 8px;
-      background: var(--accent);
+      gap: 8px;
+      width: fit-content;
+      padding: 9px 18px;
+      border-radius: 7px;
+      background: var(--cta-bg);
       color: #ffffff;
       text-decoration: none;
       font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: background 0.15s ease;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
+      transition: background-color 150ms ease, transform 120ms ease;
       white-space: nowrap;
     }
-    .btn-secondary:hover { background: var(--bg); }
-    .docs-box {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
+
+    .btn-primary:hover {
+      background: var(--cta-hover);
     }
-    .docs-title {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--subtle);
-      margin-bottom: 8px;
+
+    .btn-primary:active {
+      transform: scale(0.98);
     }
-    .doc-links {
+
+    .btn-primary .arrow {
+      display: inline-block;
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .btn-primary:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .links-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-    }
-    .doc-link {
+      align-items: center;
+      gap: 6px 14px;
       font-size: 12.5px;
-      color: #1d4ed8;
-      background: #eff6ff;
-      border: 1px solid #dbeafe;
-      padding: 4px 10px;
-      border-radius: 6px;
+    }
+
+    .text-link {
+      color: var(--text-muted);
       text-decoration: none;
       font-weight: 500;
+      transition: color 140ms ease;
     }
-    .doc-link:hover { background: #dbeafe; }
+
+    .text-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     .footer {
-      margin-top: 32px;
-      padding-top: 18px;
       border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 12.5px;
-      color: var(--subtle);
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
-    @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; }
-      .btn-primary { width: 100%; }
-      .btn-secondary { flex: 1 1 auto; }
+
+    @media (max-width: 780px) {
+      .main {
+        padding: 32px 20px 44px;
+      }
+
+      .split {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .col + .col {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border);
+        padding-top: 32px;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
   <header class="header">
     <div class="header-inner">
-      <div class="brand">
-        <span class="accent-bar" aria-hidden="true"></span>
-        <div>
-          <h1>Тестовое задание · Процессный аналитик Senior</h1>
-          <p>Интерактивные прототипы, OMG BPMN 2.0 схема, сопроводительные документы и AI-логи</p>
-        </div>
+      <div>
+        <h1 class="header-title">Тестовое задание · Процессный аналитик Senior</h1>
+        <p class="header-sub">Данил Бурлуцкий</p>
       </div>
-      <div class="header-right">
-        <span class="badge">Статический контур · Без ПДн и внешних запросов</span>
-        <a class="repo-link" href="https://github.com/ciddowme/process-analyst-case-study" target="_blank" rel="noopener noreferrer">Репозиторий GitHub</a>
-      </div>
+      <a class="ghost-link" href="https://github.com/ciddowme/process-analyst-case-study" target="_blank" rel="noopener noreferrer">
+        GitHub -&gt;
+      </a>
     </div>
   </header>
 
-  <main class="container">
-    <p class="intro">
-      Оба задания выполнены в едином инженерном подходе (спецификация и границы до генерации, детерминированные автопроверки, многоролевой аудит, контроль в живом браузере) и доступны онлайн прямо здесь без установки ПО.
-    </p>
-
-    <div class="grid">
-      <section class="card">
+  <main class="main">
+    <div class="split">
+      <section class="col" aria-label="Задание 1">
         <div>
-          <span class="card-kicker">Задание 1</span>
-          <h2>Интерактивная матрица компетенций</h2>
-          <p>
-            Прототип управления компетенциями команды из 10 процессных аналитиков (3 категории x 4 компетенции) с трассировкой к профилю вакансии Senior.
+          <span class="kicker">Задание 1</span>
+          <h2>Матрица компетенций команды</h2>
+          <p class="summary">
+            Система оценки 10 аналитиков по шкале BARS 0-4 без усреднения в проценты: 4 счетных триггера риска, What-If моделирование ухода сотрудника и ролевое разделение (руководитель / сотрудник).
           </p>
-          <ul class="points">
-            <li>Порядковая шкала BARS 0-4 без искажающего усреднения в проценты и паутинку.</li>
-            <li>4 счетных триггера риска (Bus Factor &lt;= 1, Gap &gt;= 2, Системный провал, Калибровка потенциала).</li>
-            <li>Стресс-тест What-If тумблером «Исключить» на строке сотрудника и ролевое разделение (Вид руководителя / Вид сотрудника) с защищенным экспортом CSV и JSON.</li>
-            <li>Встроенная вкладка с методологией, Governance (правило 7 минут) и Executive AI Log.</li>
-          </ul>
+          <p class="meta-line">
+            12 компетенций Ядра и Специализации · защищенный экспорт CSV и JSON · встроенная методология и AI-лог
+          </p>
         </div>
-        <div class="card-footer">
-          <div class="actions">
-            <a class="btn-primary" href="./competency-matrix/" target="_blank" rel="noopener noreferrer">Открыть прототип</a>
-            <a class="btn-secondary" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/METHODOLOGY_AND_GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Методология</a>
-          </div>
-          <div class="docs-box">
-            <div class="docs-title">Документы и логи</div>
-            <div class="doc-links">
-              <a class="doc-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/METHODOLOGY_AND_GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Методология и Governance</a>
-              <a class="doc-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/EXECUTIVE_AI_LOG.md" target="_blank" rel="noopener noreferrer">Executive AI Log</a>
-              <a class="doc-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/AI_DIALOG_LOG_CLEAN.md" target="_blank" rel="noopener noreferrer">История промптов и ответов ИИ</a>
-            </div>
-          </div>
+        <div class="col-actions">
+          <a class="btn-primary" href="./competency-matrix/" target="_blank" rel="noopener noreferrer">
+            Открыть прототип <span class="arrow" aria-hidden="true">-&gt;</span>
+          </a>
+          <nav class="links-row" aria-label="Материалы задания 1">
+            <a class="text-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/METHODOLOGY_AND_GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Методология и Governance</a>
+            <a class="text-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/EXECUTIVE_AI_LOG.md" target="_blank" rel="noopener noreferrer">Executive AI Log</a>
+            <a class="text-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-1-competency-matrix/AI_DIALOG_LOG_CLEAN.md" target="_blank" rel="noopener noreferrer">История промптов</a>
+          </nav>
         </div>
       </section>
 
-      <section class="card">
+      <section class="col" aria-label="Задание 2">
         <div>
-          <span class="card-kicker">Задание 2</span>
+          <span class="kicker">Задание 2</span>
           <h2>Покупка страхового полиса (OMG BPMN 2.0)</h2>
-          <p>
-            Чистая аналитическая диаграмма OMG BPMN 2.0 без движковых расширений и интерактивный сплит-симулятор поверх реальной схемы с One-Pager A4.
+          <p class="summary">
+            Аналитическая диаграмма в чистом стандарте OMG BPMN 2.0 и интерактивный сплит-симулятор поверх реальной схемы: проверки 152-ФЗ и КИД, 3 таймера, Инспектор узлов и печатный One-Pager A4.
           </p>
-          <ul class="points">
-            <li>4 пула (белый пул Приложения + 3 черных ящика с разделением множественного пула всех СК и одиночного пула выбранной СК), 0 пересечений стрелок и чистые буферы подписей.</li>
-            <li>Отработка цикла пустого списка (Event-Based Gateway), параллельного AND (ранжирование + кэш), всех 3 таймеров ожидания и отправки полиса на email.</li>
-            <li>Симулятор с проверкой согласия 152-ФЗ (включая АО «НСИС»), ознакомлением с правилами/КИД и Инспектором узлов.</li>
-            <li>1-страничный One-Pager A4 (границы, архитектурные допущения, 6 рисков R1-R6).</li>
-          </ul>
+          <p class="meta-line">
+            4 пула · параллельное ранжирование и кэш · 6 рисков продакшена (R1-R6) · 0 ошибок XSD, bpmnlint и макета
+          </p>
         </div>
-        <div class="card-footer">
-          <div class="actions">
-            <a class="btn-primary" href="./insurance-bpmn/" target="_blank" rel="noopener noreferrer">Открыть симулятор</a>
-            <a class="btn-secondary" href="./artifacts/task-2/insurance-policy-purchase.bpmn" download>Скачать .bpmn</a>
-            <a class="btn-secondary" href="./artifacts/task-2/one-pager-a4.pdf" target="_blank" rel="noopener noreferrer">One-Pager PDF (A4)</a>
-          </div>
-          <div class="docs-box">
-            <div class="docs-title">Схема, документы и логи</div>
-            <div class="doc-links">
-              <a class="doc-link" href="./artifacts/task-2/insurance-policy-purchase.png" target="_blank" rel="noopener noreferrer">Схема PNG</a>
-              <a class="doc-link" href="./artifacts/task-2/insurance-policy-purchase.svg" target="_blank" rel="noopener noreferrer">Схема SVG</a>
-              <a class="doc-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-2-insurance-bpmn/ONE_PAGER.md" target="_blank" rel="noopener noreferrer">One-Pager</a>
-              <a class="doc-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-2-insurance-bpmn/EXECUTIVE_AI_LOG.md" target="_blank" rel="noopener noreferrer">Executive AI Log</a>
-              <a class="doc-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-2-insurance-bpmn/AI_DIALOG_LOG_CLEAN.md" target="_blank" rel="noopener noreferrer">История промптов и ответов ИИ</a>
-            </div>
-          </div>
+        <div class="col-actions">
+          <a class="btn-primary" href="./insurance-bpmn/" target="_blank" rel="noopener noreferrer">
+            Открыть симулятор <span class="arrow" aria-hidden="true">-&gt;</span>
+          </a>
+          <nav class="links-row" aria-label="Материалы задания 2">
+            <a class="text-link" href="./artifacts/task-2/one-pager-a4.pdf" target="_blank" rel="noopener noreferrer">One-Pager PDF</a>
+            <a class="text-link" href="./artifacts/task-2/insurance-policy-purchase.bpmn" download>.bpmn</a>
+            <a class="text-link" href="./artifacts/task-2/insurance-policy-purchase.png" target="_blank" rel="noopener noreferrer">Схема PNG</a>
+            <a class="text-link" href="./artifacts/task-2/insurance-policy-purchase.svg" target="_blank" rel="noopener noreferrer">Схема SVG</a>
+            <a class="text-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-2-insurance-bpmn/EXECUTIVE_AI_LOG.md" target="_blank" rel="noopener noreferrer">Executive AI Log</a>
+            <a class="text-link" href="https://github.com/ciddowme/process-analyst-case-study/blob/main/delivery-package/task-2-insurance-bpmn/AI_DIALOG_LOG_CLEAN.md" target="_blank" rel="noopener noreferrer">История промптов</a>
+          </nav>
         </div>
       </section>
     </div>
-
-    <footer class="footer">
-      <span>Все данные синтетические, ПДн отсутствуют, внешние сетевые запросы заблокированы.</span>
-      <span>Автор: Данил Бурлуцкий</span>
-    </footer>
   </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Синтетические данные · Без ПДн и внешних запросов</span>
+      <span>2026</span>
+    </div>
+  </footer>
 </body>
 </html>

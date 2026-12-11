@@ -15,8 +15,8 @@
     "simulator": "node scripts/serve-simulator.mjs",
     "verify:simulator": "node scripts/verify-simulator.mjs"
   },
-  "dependencies": {},
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "bpmn-js": "^18.0.0",
     "bpmnlint": "^11.0.0",
     "playwright-core": "^1.50.0"

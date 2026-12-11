@@ -15,6 +15,14 @@ const svgSrc = resolve(repoRoot, 'dist/insurance-policy-purchase.svg');
 const pngSrc = resolve(repoRoot, 'dist/insurance-policy-purchase.png');
 const viewerSrc = resolve(repoRoot, 'node_modules/bpmn-js/dist/bpmn-navigated-viewer.production.min.js');
 
+const interFontsDir = resolve(repoRoot, 'node_modules/@fontsource-variable/inter/files');
+const fontFiles = [
+  'inter-cyrillic-wght-normal.woff2',
+  'inter-cyrillic-ext-wght-normal.woff2',
+  'inter-latin-wght-normal.woff2',
+  'inter-latin-ext-wght-normal.woff2'
+];
+
 for (const file of [
   resolve(simSrcDir, 'index.html'),
   resolve(simSrcDir, 'styles.css'),
@@ -22,7 +30,8 @@ for (const file of [
   bpmnSrc,
   svgSrc,
   pngSrc,
-  viewerSrc
+  viewerSrc,
+  ...fontFiles.map((f) => resolve(interFontsDir, f))
 ]) {
   if (!existsSync(file)) {
     console.error(`Error: required asset not found: ${file}`);
@@ -30,7 +39,8 @@ for (const file of [
   }
 }
 
-mkdirSync(assetsDir, { recursive: true });
+const fontsDestDir = resolve(assetsDir, 'fonts');
+mkdirSync(fontsDestDir, { recursive: true });
 
 copyFileSync(resolve(simSrcDir, 'index.html'), resolve(distSimDir, 'index.html'));
 copyFileSync(resolve(simSrcDir, 'styles.css'), resolve(distSimDir, 'styles.css'));
@@ -40,6 +50,9 @@ copyFileSync(bpmnSrc, resolve(assetsDir, 'insurance-policy-purchase.bpmn'));
 copyFileSync(svgSrc, resolve(assetsDir, 'insurance-policy-purchase.svg'));
 copyFileSync(pngSrc, resolve(assetsDir, 'insurance-policy-purchase.png'));
 copyFileSync(viewerSrc, resolve(assetsDir, 'bpmn-navigated-viewer.production.min.js'));
+for (const fontFile of fontFiles) {
+  copyFileSync(resolve(interFontsDir, fontFile), resolve(fontsDestDir, fontFile));
+}
 
 const bundleData = {
   bpmnBase64: readFileSync(bpmnSrc).toString('base64'),
