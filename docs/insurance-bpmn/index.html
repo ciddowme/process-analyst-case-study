@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none';" />
   <title>Покупка страхового полиса (OMG BPMN 2.0) - Интерактивный симулятор</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css?v=61" />
+  <link rel="stylesheet" href="./styles.css?v=62" />
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -116,8 +116,29 @@
 
     <!-- Основной вид: Сплит-экран симулятора -->
     <main class="simulator-view no-print" id="simulator-view">
-      <!-- Левая колонка: Мини-прототип + 6 рисков -->
+      <!-- Левая колонка: Журнал пути + Мини-прототип + 6 рисков -->
       <aside class="left-sidebar">
+        <!-- Журнал пути (закреплен первым сверху, чтобы не смещаться между шагами) -->
+        <section class="trace-card" aria-label="Журнал пройденных шагов">
+          <div class="trace-header">
+            <div class="help-inline">
+              <h2 class="section-heading">Журнал пути</h2>
+              <span class="help-tip">
+                <button
+                  type="button"
+                  class="help-tip-btn"
+                  aria-label="Что такое журнал пути"
+                  data-help-tip="Хронология пройденных шагов выбранного сценария. Нажмите на любой шаг в журнале, чтобы сразу перейти к нему и подсветить узел на схеме."
+                >?</button>
+              </span>
+            </div>
+            <span class="trace-hint-count" id="trace-hint-count">Шаг 1 из 9</span>
+          </div>
+          <div class="trace-items" id="trace-items">
+            <!-- Чипы пройденных шагов -->
+          </div>
+        </section>
+
         <!-- Мини-прототип приложения «Страховки» -->
         <section class="proto-card" aria-label="Мини-прототип приложения Страховки">
           <div class="proto-header">
@@ -137,27 +158,6 @@
           </div>
           <div class="proto-body" id="proto-body">
             <!-- Рендерится динамически из app.js -->
-          </div>
-        </section>
-
-        <!-- Журнал пути в левой панели (над рисками продакшена) -->
-        <section class="trace-card" aria-label="Журнал пройденных шагов">
-          <div class="trace-header">
-            <div class="help-inline">
-              <h2 class="section-heading">Журнал пути</h2>
-              <span class="help-tip">
-                <button
-                  type="button"
-                  class="help-tip-btn"
-                  aria-label="Что такое журнал пути"
-                  data-help-tip="Хронология пройденных шагов выбранного сценария. Нажмите на любой шаг в журнале, чтобы сразу перейти к нему и подсветить узел на схеме."
-                >?</button>
-              </span>
-            </div>
-            <span class="trace-hint-count" id="trace-hint-count">Шаг 1 из 9</span>
-          </div>
-          <div class="trace-items" id="trace-items">
-            <!-- Чипы пройденных шагов -->
           </div>
         </section>
 
@@ -319,7 +319,7 @@
   <div id="global-help-tooltip" class="global-help-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="./assets/bpmn-navigated-viewer.production.min.js"></script>
-  <script src="./assets/bundle-data.js?v=61"></script>
-  <script src="./app.js?v=61"></script>
+  <script src="./assets/bundle-data.js?v=62"></script>
+  <script src="./app.js?v=62"></script>
 </body>
 </html>

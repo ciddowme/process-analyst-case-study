@@ -103,19 +103,19 @@
 }
 
 .bars-level-3 {
-  background-color: #215e4b;
-  background-image: linear-gradient(180deg, #287059 0%, #1c5140 100%);
+  background-color: #2d765c;
+  background-image: linear-gradient(180deg, #328064 0%, #25664f 100%);
   color: #ffffff;
-  border: 1px solid #184537;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid #205a45;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .bars-level-4 {
-  background-color: #352947;
-  background-image: linear-gradient(180deg, #433459 0%, #2b213a 100%);
+  background-color: #113e2f;
+  background-image: linear-gradient(180deg, #174d3b 0%, #0c3125 100%);
   color: #ffffff;
-  border: 1px solid #221a2e;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  border: 1px solid #09271d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @keyframes what-if-column-highlight {

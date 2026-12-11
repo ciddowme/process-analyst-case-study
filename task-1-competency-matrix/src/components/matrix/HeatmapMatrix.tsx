@@ -8,7 +8,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { LEVEL_BADGE_STYLES } from "./scoreStyles";
+import {
+  GAP_CRITICAL_PILL_STYLE,
+  GAP_MINOR_PILL_STYLE,
+  LEVEL_BADGE_STYLES,
+} from "./scoreStyles";
 import {
   calculateGap,
   getTargetLevel,
@@ -553,11 +557,21 @@ export function HeatmapMatrix({
                               </span>
                             ) : null
                           ) : isCoreCriticalGap ? (
-                            <span className="inline-flex items-center rounded bg-[#FEE2E2] px-1 py-0.5 text-[10px] leading-none font-bold text-[#991B1B]">
+                            <span
+                              className={cn(
+                                "inline-flex items-center rounded px-1 py-0.5 text-[10px] leading-none font-bold",
+                                GAP_CRITICAL_PILL_STYLE
+                              )}
+                            >
                               -{gap}
                             </span>
                           ) : gap >= 1 ? (
-                            <span className="inline-flex items-center rounded bg-[#FEF3C7] px-1 py-0.5 text-[10px] leading-none font-semibold text-[#92400E]">
+                            <span
+                              className={cn(
+                                "inline-flex items-center rounded px-1 py-0.5 text-[10px] leading-none font-semibold",
+                                GAP_MINOR_PILL_STYLE
+                              )}
+                            >
                               -{gap}
                             </span>
                           ) : null}

@@ -20,7 +20,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { LEVEL_BADGE_STYLES } from "./scoreStyles";
+import {
+  GAP_CRITICAL_PILL_STYLE,
+  GAP_MINOR_PILL_STYLE,
+  LEVEL_BADGE_STYLES,
+} from "./scoreStyles";
 import type {
   Category,
   CategoryId,
@@ -411,13 +415,23 @@ export function FilterBar({
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="inline-flex items-center gap-1">
-                  <span className="inline-flex items-center rounded border border-[#D97706] bg-[#FEF3C7] px-1 text-[10px] font-semibold text-[#78350F]">
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded px-1 text-[10px] font-semibold",
+                      GAP_MINOR_PILL_STYLE
+                    )}
+                  >
                     -1
                   </span>
                   <span>разрыв 1 ступень</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="inline-flex items-center rounded border border-[#B91C1C] bg-[#FEE2E2] px-1 text-[10px] font-bold text-[#7F1D1D]">
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded px-1 text-[10px] font-bold",
+                      GAP_CRITICAL_PILL_STYLE
+                    )}
+                  >
                     -2
                   </span>
                   <span>критический разрыв Ядра (≥ 2)</span>
