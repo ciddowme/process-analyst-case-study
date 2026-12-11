@@ -896,7 +896,7 @@ export function buildOneOnOneAgenda(
         row.criticality === "core" ? "Ядро" : "Специализация";
 
       lines.push(
-        `${index + 1}. ${row.competencyName} [${criticalityLabel}]: факт ${row.score} -> цель ${row.target} (разрыв -${row.gap})`
+        `${index + 1}. ${row.competencyName} [${criticalityLabel}]: факт ${row.score}, цель ${row.target} (разрыв -${row.gap})`
       );
       if (nextBars) {
         lines.push(`   Следующий шаг BARS (уровень ${nextLevel}): ${nextBars}`);
@@ -934,7 +934,7 @@ export function buildOneOnOneAgenda(
         effectiveExcluded
       );
       lines.push(
-        `${index + 1}. ${row.competencyName} [Ядро]: уровень ${row.score} -> 3`
+        `${index + 1}. ${row.competencyName} [Ядро]: уровень ${row.score} (цель 3)`
       );
       if (nextBars3) {
         lines.push(`   Критерий BARS (уровень 3): ${nextBars3}`);

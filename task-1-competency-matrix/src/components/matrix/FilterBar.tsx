@@ -102,7 +102,7 @@ export function FilterBar({
       {/* Left: flat Linear-style compact filter controls */}
       <div className="flex flex-wrap items-center gap-1.5">
         {isManager && (
-          <div className="relative w-full shrink-0 sm:w-[228px]">
+          <div className="relative w-full shrink-0 sm:w-[202px]">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#6B7280]" />
             <Input
               type="search"
@@ -125,7 +125,7 @@ export function FilterBar({
               size="sm"
               aria-label="Фильтр по грейду"
               data-testid="filter-grade"
-              className="h-7 min-w-[108px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+              className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
             >
               <SelectValue placeholder="Грейд" />
             </SelectTrigger>
@@ -161,7 +161,7 @@ export function FilterBar({
             size="sm"
             aria-label="Фильтр по категории"
             data-testid="filter-category"
-            className="h-7 min-w-[132px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+            className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
           >
             <SelectValue placeholder="Категория" />
           </SelectTrigger>
@@ -190,7 +190,7 @@ export function FilterBar({
                 size="sm"
                 aria-label="Фильтр по компетенции"
                 data-testid="filter-competency"
-                className="h-7 min-w-[148px] max-w-[215px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+                className="h-7 w-auto max-w-[168px] border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
               >
                 <SelectValue placeholder="Компетенция" />
               </SelectTrigger>
@@ -229,7 +229,7 @@ export function FilterBar({
                 size="sm"
                 aria-label="Фильтр по критичности"
                 data-testid="filter-criticality"
-                className="h-7 min-w-[132px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+                className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
               >
                 <SelectValue placeholder="Критичность" />
               </SelectTrigger>
@@ -255,7 +255,7 @@ export function FilterBar({
             size="sm"
             aria-label="Фильтр по разрыву"
             data-testid="filter-gap"
-            className="h-7 min-w-[128px] border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#111827] hover:bg-[#F4F4F5]"
+            className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
           >
             <SelectValue placeholder="Разрыв" />
           </SelectTrigger>
@@ -285,13 +285,19 @@ export function FilterBar({
                   className={cn(
                     "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
                     isBusFactorPreset
-                      ? "border-[#111827] bg-[#111827] text-white"
+                      ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
                       : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
                   )}
                 >
                   <ShieldAlert className="size-3" />
                   <span>Риски BF</span>
-                  <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
+                  <HelpCircle
+                    className={cn(
+                      "size-3",
+                      isBusFactorPreset ? "text-white/80" : "text-[#6B7280]"
+                    )}
+                    aria-hidden="true"
+                  />
                 </button>
               </TooltipTrigger>
               <TooltipContent>
@@ -314,7 +320,13 @@ export function FilterBar({
                 >
                   <AlertTriangle className="size-3" />
                   <span>Уход Lead</span>
-                  <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
+                  <HelpCircle
+                    className={cn(
+                      "size-3",
+                      isStressTestPreset ? "text-[#78350F]" : "text-[#6B7280]"
+                    )}
+                    aria-hidden="true"
+                  />
                 </button>
               </TooltipTrigger>
               <TooltipContent>

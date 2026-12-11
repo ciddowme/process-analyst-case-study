@@ -712,7 +712,7 @@ describe("analytics.ts peer experts, employee detail, filters & RBAC projection"
     expect(agendaE07).toContain("Разрывов относительно цели текущего грейда нет");
     expect(agendaE07).not.toContain("участие в кросс-ревью");
     expect(agendaE07).toContain("Зоны роста на уровень 3 (следующий шаг, 5):");
-    expect(agendaE07).toContain("Методики оптимизации (Lean, Kaizen, PDCA, TOC) [Ядро]: уровень 2 -> 3");
+    expect(agendaE07).toContain("Методики оптимизации (Lean, Kaizen, PDCA, TOC) [Ядро]: уровень 2 (цель 3)");
     expect(agendaE07).toContain("Елена Морозова (уровень 4)");
 
     // Score 0 (e10 on it_vibecoding) clearly marks verifiable artifacts as future reference

@@ -1566,6 +1566,9 @@
     if (risk && state.viewer) {
       focusNodes(risk.focusIds);
     }
+    if (risk && dom.riskDetail && typeof dom.riskDetail.scrollIntoView === 'function') {
+      requestAnimationFrame(() => dom.riskDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    }
   }
 
   function clearCanvasMarkers() {
@@ -2237,6 +2240,70 @@
     });
   }
 
+  function initGlobalHelpTooltips() {
+    const tipEl = document.getElementById('global-help-tooltip');
+    if (!tipEl) return;
+
+    let activeBtn = null;
+
+    function positionAndShow(btn) {
+      const text = btn.getAttribute('data-help-tip');
+      if (!text) return;
+      activeBtn = btn;
+      tipEl.textContent = text;
+      tipEl.setAttribute('aria-hidden', 'false');
+      tipEl.classList.add('is-visible');
+
+      const br = btn.getBoundingClientRect();
+      const tr = tipEl.getBoundingClientRect();
+      const margin = 12;
+
+      let top = br.bottom + 8;
+      if (top + tr.height > window.innerHeight - margin) {
+        top = Math.max(margin, br.top - tr.height - 8);
+      }
+
+      let left = br.left + br.width / 2 - tr.width / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - tr.width - margin));
+
+      tipEl.style.top = `${Math.round(top)}px`;
+      tipEl.style.left = `${Math.round(left)}px`;
+    }
+
+    function hideTooltip(targetBtn) {
+      if (targetBtn && targetBtn !== activeBtn) return;
+      activeBtn = null;
+      tipEl.classList.remove('is-visible');
+      tipEl.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.help-tip-btn[data-help-tip]').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => positionAndShow(btn));
+      btn.addEventListener('mouseleave', () => hideTooltip(btn));
+      btn.addEventListener('focus', () => positionAndShow(btn));
+      btn.addEventListener('blur', () => hideTooltip(btn));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeBtn === btn && tipEl.classList.contains('is-visible')) {
+          hideTooltip(btn);
+        } else {
+          positionAndShow(btn);
+        }
+      });
+    });
+
+    document.addEventListener('scroll', () => hideTooltip(), true);
+    window.addEventListener('resize', () => hideTooltip());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideTooltip();
+    });
+    document.addEventListener('click', (e) => {
+      if (activeBtn && !activeBtn.contains(e.target)) {
+        hideTooltip();
+      }
+    });
+  }
+
   async function bootstrap() {
     renderRisksBlock();
     renderOnePagerTable();
@@ -2244,6 +2311,7 @@
     renderMiniPrototype();
     renderTraceBar();
     bindGlobalEvents();
+    initGlobalHelpTooltips();
     await initBpmnViewer();
   }
 

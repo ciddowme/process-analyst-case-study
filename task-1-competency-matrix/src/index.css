@@ -87,6 +87,15 @@
     @apply bg-background text-foreground;
     margin: 0;
   }
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  th,
+  label:has(input[type="checkbox"]) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
 }
 
 .tabular-nums {

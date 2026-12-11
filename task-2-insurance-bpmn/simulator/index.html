@@ -30,13 +30,17 @@
 
       <div class="header-right">
         <span class="help-inline">
-          <span class="validation-badge" title="0 ошибок: OMG XSD, bpmnlint и геометрия схемы">
+          <span class="validation-badge">
             <span class="badge-dot" aria-hidden="true"></span>
             0 ошибок
           </span>
-          <span class="help-tip help-tip--right">
-            <button type="button" class="help-tip-btn" aria-label="Что значит 0 ошибок">?</button>
-            <span class="help-tip-bubble" role="tooltip">Схема автоматически проверена на соответствие стандарту OMG BPMN 2.0 (XSD), правилам моделирования bpmnlint и отсутствию наложений элементов.</span>
+          <span class="help-tip">
+            <button
+              type="button"
+              class="help-tip-btn"
+              aria-label="Что значит 0 ошибок"
+              data-help-tip="Схема автоматически проверена на соответствие стандарту OMG BPMN 2.0 (XSD), правилам моделирования bpmnlint и отсутствию наложений элементов."
+            >?</button>
           </span>
         </span>
         <span class="header-divider" aria-hidden="true"></span>
@@ -60,8 +64,12 @@
         <span class="help-inline">
           <span class="control-label">Сценарии:</span>
           <span class="help-tip">
-            <button type="button" class="help-tip-btn" aria-label="Как устроены сценарии">?</button>
-            <span class="help-tip-bubble" role="tooltip">Готовые маршруты прохождения процесса: от стандартного оформления полиса до повторного поиска после пустой выдачи или завершения по таймауту.</span>
+            <button
+              type="button"
+              class="help-tip-btn"
+              aria-label="Как устроены сценарии"
+              data-help-tip="Готовые маршруты прохождения процесса: от стандартного оформления полиса до повторного поиска после пустой выдачи или завершения по таймауту."
+            >?</button>
           </span>
         </span>
         <button type="button" class="preset-btn is-active" data-preset="happy" id="preset-happy">
@@ -106,8 +114,12 @@
               <span class="proto-dot" aria-hidden="true"></span>
               <span>Экран покупателя</span>
               <span class="help-tip">
-                <button type="button" class="help-tip-btn" aria-label="Что показывает экран покупателя">?</button>
-                <span class="help-tip-bubble" role="tooltip">Интерактивный макет интерфейса клиента на текущем шаге процесса. Кнопки и галочки здесь синхронизированы со схемой BPMN справа.</span>
+                <button
+                  type="button"
+                  class="help-tip-btn"
+                  aria-label="Что показывает экран покупателя"
+                  data-help-tip="Интерактивный макет интерфейса клиента на текущем шаге процесса. Кнопки и галочки здесь синхронизированы со схемой BPMN справа."
+                >?</button>
               </span>
             </div>
             <span class="proto-state-pill" id="proto-state-pill">Поиск</span>
@@ -122,9 +134,13 @@
           <div class="risks-header">
             <div class="help-inline">
               <h2 class="section-heading">6 рисков продакшена (R1-R6)</h2>
-              <span class="help-tip help-tip--up">
-                <button type="button" class="help-tip-btn" aria-label="Что за 6 рисков продакшена">?</button>
-                <span class="help-tip-bubble" role="tooltip">Шесть уязвимых мест на стыке клиента, платформы и страховых компаний: дубли оплаты, сбой кэша, зависшие сессии и юридические согласия.</span>
+              <span class="help-tip">
+                <button
+                  type="button"
+                  class="help-tip-btn"
+                  aria-label="Что за 6 рисков продакшена"
+                  data-help-tip="Шесть уязвимых мест на стыке клиента, платформы и страховых компаний: дубли оплаты, сбой кэша, зависшие сессии и юридические согласия."
+                >?</button>
               </span>
             </div>
             <button type="button" class="btn-link is-hidden" id="btn-clear-risk">Сбросить</button>
@@ -188,9 +204,13 @@
         <div class="trace-bar" aria-label="Журнал пройденных узлов">
           <span class="help-inline">
             <span class="trace-label">Журнал пути:</span>
-            <span class="help-tip help-tip--up">
-              <button type="button" class="help-tip-btn" aria-label="Что такое журнал пути">?</button>
-              <span class="help-tip-bubble" role="tooltip">Хронология пройденных шагов выбранного сценария. Нажмите на любой шаг в ленте, чтобы сразу перейти к нему и открыть детали узла.</span>
+            <span class="help-tip">
+              <button
+                type="button"
+                class="help-tip-btn"
+                aria-label="Что такое журнал пути"
+                data-help-tip="Хронология пройденных шагов выбранного сценария. Нажмите на любой шаг в ленте, чтобы сразу перейти к нему и открыть детали узла."
+              >?</button>
             </span>
           </span>
           <div class="trace-items" id="trace-items">
@@ -269,6 +289,8 @@
       </article>
     </main>
   </div>
+
+  <div id="global-help-tooltip" class="global-help-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="./assets/bpmn-navigated-viewer.production.min.js"></script>
   <script src="./assets/bundle-data.js"></script>

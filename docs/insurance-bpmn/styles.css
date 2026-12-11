@@ -97,7 +97,7 @@ body {
   white-space: nowrap;
 }
 
-/* Accessible plain-Russian (?) help tooltip */
+/* Accessible portal-rendered (?) help tooltip */
 .help-inline {
   display: inline-flex;
   align-items: center;
@@ -125,7 +125,9 @@ body {
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  cursor: help;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 
@@ -137,45 +139,45 @@ body {
   outline: none;
 }
 
-.help-tip-bubble {
-  position: absolute;
-  top: calc(100% + 7px);
+.global-help-tooltip {
+  position: fixed;
+  top: 0;
   left: 0;
-  z-index: 60;
-  width: 248px;
-  padding: 8px 10px;
+  z-index: 9999;
+  width: max-content;
+  max-width: 272px;
+  padding: 8px 11px;
   border-radius: 7px;
   border: 1px solid var(--border-strong);
   background: #ffffff;
   color: var(--text);
   font-size: 12px;
   font-weight: 400;
-  line-height: 1.42;
+  line-height: 1.44;
   white-space: normal;
-  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12);
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-2px);
-  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+  transition: opacity 130ms ease, transform 130ms ease, visibility 130ms ease;
 }
 
-.help-tip--right .help-tip-bubble {
-  left: auto;
-  right: 0;
-}
-
-.help-tip--up .help-tip-bubble {
-  top: auto;
-  bottom: calc(100% + 7px);
-  transform: translateY(2px);
-}
-
-.help-tip:hover .help-tip-bubble,
-.help-tip:focus-within .help-tip-bubble {
+.global-help-tooltip.is-visible {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+
+button,
+.toggle-row,
+.consent-row,
+.tab-btn,
+.preset-btn,
+.risk-chip,
+.trace-chip {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .app-shell {
@@ -1993,5 +1995,19 @@ button {
 
   .op-risk-row {
     break-inside: avoid;
+  }
+}
+
+@media (max-width: 1390px) {
+  .left-sidebar {
+    width: 374px;
+  }
+  .trace-bar {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+  .trace-chip {
+    padding: 3px 4.5px;
+    font-size: 11px;
   }
 }

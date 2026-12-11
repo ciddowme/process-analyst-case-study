@@ -107,15 +107,17 @@ export function MatrixHeader({
         )}
         <Tooltip>
           <TooltipTrigger asChild>
-            <span
+            <button
+              type="button"
+              aria-label="Срок актуальности AI-калибровки"
               className={cn(
-                "inline-flex cursor-help items-center gap-1",
+                "inline-flex cursor-pointer items-center gap-1 rounded px-0.5 focus-visible:ring-2 focus-visible:ring-[#1E3A5F]/30 focus-visible:outline-none",
                 staleAiCount > 0 ? "font-medium text-[#B45309]" : "text-[#4B5563]"
               )}
             >
               AI &gt;180 дн.: {staleAiCount}
-              <HelpCircle className="size-3 text-[#6B7280]" />
-            </span>
+              <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
+            </button>
           </TooltipTrigger>
           <TooltipContent>
             Срок годности оценки: навыки по ИИ пересматриваются каждые 6 месяцев, остальные - раз в год.

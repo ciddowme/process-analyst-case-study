@@ -138,7 +138,7 @@ export function HeatmapMatrix({
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-30 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]"
+                className="sticky left-0 z-30 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]"
               >
                 Аналитик и роль
               </th>
@@ -147,7 +147,7 @@ export function HeatmapMatrix({
                   key={group.category.id}
                   scope="colgroup"
                   colSpan={group.competencies.length}
-                  className="border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#374151] last:border-r-0"
+                  className="border-b border-r border-[#EAEAEA] bg-[#FAFAFA] px-2 py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#374151] last:border-r-0"
                 >
                   {group.category.name}
                 </th>
@@ -168,10 +168,14 @@ export function HeatmapMatrix({
                     {view.canToggleExclude && (
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="inline-flex cursor-help items-center gap-0.5 text-[11px] font-medium text-[#4B5563]">
+                          <button
+                            type="button"
+                            aria-label="Как работает What-If моделирование"
+                            className="inline-flex cursor-pointer items-center gap-0.5 rounded px-0.5 text-[11px] font-medium text-[#4B5563] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#1E3A5F]/30 focus-visible:outline-none"
+                          >
                             What-If
-                            <HelpCircle className="size-3 text-[#6B7280]" />
-                          </span>
+                            <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
+                          </button>
                         </TooltipTrigger>
                         <TooltipContent>
                           Стресс-тест: выключите сотрудника тумблером, чтобы увидеть, какие навыки останутся без подстраховки при отпуске или уходе.
@@ -222,12 +226,12 @@ export function HeatmapMatrix({
                         )
                       }
                       onMouseLeave={() => setHoveredCoord(null)}
-                      title={`${comp.name} — открыть шкалу BARS 0-4`}
-                      className="flex h-full min-h-[68px] w-full flex-col justify-between gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      title={`${comp.name} - открыть шкалу BARS 0-4`}
+                      className="flex h-full min-h-[68px] w-full flex-col justify-between gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-[#1E3A5F]"
                     >
                       <div className="flex flex-col gap-0.5">
                         {isChangedCol && (
-                          <span className="text-[9.5px] leading-none font-semibold tracking-wide text-[#B45309]">
+                          <span className="text-[10px] leading-none font-semibold tracking-wide text-[#B45309]">
                             What-If
                           </span>
                         )}
@@ -238,13 +242,13 @@ export function HeatmapMatrix({
 
                       <div
                         data-testid={`competency-badges-${comp.id}`}
-                        className="flex flex-nowrap items-center gap-1 whitespace-nowrap text-[10px] leading-none tabular-nums"
+                        className="flex flex-nowrap items-center gap-1 whitespace-nowrap text-[10.5px] leading-none tabular-nums"
                       >
                         <span
                           className={cn(
                             "font-medium",
                             comp.criticality === "core"
-                              ? "text-[#6B7280]"
+                              ? "text-[#4B5563]"
                               : "text-[#255384]"
                           )}
                         >
@@ -255,7 +259,7 @@ export function HeatmapMatrix({
                           <>
                             <span className="text-[#D1D5DB]">·</span>
                             {busFactorRisk ? (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-[#FEE2E2] px-1 py-0.5 text-[10px] leading-none font-semibold text-[#991B1B]">
+                              <span className="inline-flex items-center gap-0.5 rounded bg-[#FEE2E2] px-1 py-0.5 text-[10.5px] leading-none font-semibold text-[#991B1B]">
                                 <ShieldAlert className="size-2.5" />
                                 BF: {carriersCount}
                               </span>

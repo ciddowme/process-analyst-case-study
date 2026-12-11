@@ -75,7 +75,7 @@
       }
 
       .wrap {
-        max-width: 1120px;
+        max-width: 1180px;
         margin: 0 auto;
         padding: 48px 28px 64px;
       }
@@ -121,6 +121,8 @@
         border: 1px solid #d5dfe9;
         border-radius: 6px;
         background: #f8fafc;
+        user-select: none;
+        -webkit-user-select: none;
         transition: border-color 140ms ease, background-color 140ms ease;
       }
 
@@ -203,6 +205,8 @@
         font-size: 14px;
         font-weight: 500;
         text-decoration: none;
+        user-select: none;
+        -webkit-user-select: none;
         transition: background-color 140ms ease, transform 120ms ease;
       }
 
@@ -239,7 +243,7 @@
         .tasks-grid {
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
           grid-template-rows: auto auto;
-          column-gap: 64px;
+          column-gap: 56px;
           align-items: start;
         }
 
