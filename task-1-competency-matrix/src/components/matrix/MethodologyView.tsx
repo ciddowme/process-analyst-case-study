@@ -231,8 +231,8 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#255384]/40 pl-3.5 text-[13px]">
-              <div className="font-semibold text-[#1E3A5F]">
+            <div className="border-l-2 border-[#27272A]/45 pl-3.5 text-[13px]">
+              <div className="font-semibold text-[#18181B]">
                 Калибровка потенциала ({potentialItems.length}{" "}
                 {pluralRu(
                   potentialItems.length,
@@ -377,8 +377,8 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#255384]/40 pl-3.5 text-[13px]">
-              <div className="font-semibold text-[#1E3A5F]">
+            <div className="border-l-2 border-[#27272A]/45 pl-3.5 text-[13px]">
+              <div className="font-semibold text-[#18181B]">
                 Приватность и фокус развития
               </div>
               <p className="mt-2 leading-relaxed text-[#4B5563]">

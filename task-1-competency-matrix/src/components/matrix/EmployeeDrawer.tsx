@@ -211,7 +211,7 @@ export function EmployeeDrawer({
           {showPotentialBlock && managerPotential.nextGrade && (
             <div
               data-testid="drawer-potential-block"
-              className="mt-2.5 flex flex-col gap-1 border-l-2 border-[#255384] pl-3 text-[13px]"
+              className="mt-2.5 flex flex-col gap-1 border-l-2 border-[#27272A] pl-3 text-[13px]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium text-[#111827]">
@@ -222,7 +222,7 @@ export function EmployeeDrawer({
                     Снят на время What-If исключения
                   </span>
                 ) : managerPotential.status === "calibration_candidate" ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#DCE8F7] px-1.5 py-0.5 text-xs font-semibold text-[#1E3A5F]">
+                  <span className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-xs font-semibold text-[#18181B]">
                     <Award className="size-3" />
                     Кандидат на {managerPotential.nextGrade}
                   </span>
@@ -248,7 +248,7 @@ export function EmployeeDrawer({
                 size="sm"
                 data-testid="copy-agenda-btn"
                 onClick={handleCopyAgenda}
-                className="h-8 min-w-[235px] bg-[#1E3A5F] text-[12.5px] font-medium text-white hover:bg-[#162D4A]"
+                className="h-8 min-w-[235px] border border-[#18181B] bg-gradient-to-b from-[#27272A] to-[#18181B] text-[12.5px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_2px_rgba(9,9,11,0.16)] hover:from-[#323236] hover:to-[#1F1F23]"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {copied ? (
@@ -342,7 +342,7 @@ export function EmployeeDrawer({
             </div>
 
             {gapRows.length === 0 ? (
-              <p className="rounded-md bg-[#F3F6FA] px-3 py-2.5 text-[13px] font-medium text-[#1E3A5F]">
+              <p className="rounded-md bg-[#F4F4F5] px-3 py-2.5 text-[13px] font-medium text-[#18181B]">
                 Все компетенции текущего грейда закрыты без разрывов.
               </p>
             ) : (
@@ -363,7 +363,7 @@ export function EmployeeDrawer({
                           <button
                             type="button"
                             onClick={() => onSelectCompetency(row.competencyId)}
-                            className="text-left text-[13px] font-medium leading-snug text-[#111827] underline-offset-2 hover:text-[#255384] hover:underline focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                            className="text-left text-[13px] font-medium leading-snug text-[#111827] underline-offset-2 hover:text-[#09090B] hover:underline focus-visible:ring-2 focus-visible:ring-[#18181B]/25"
                             title="Открыть шкалу BARS 0-4 по компетенции"
                           >
                             {row.competencyName}
@@ -414,7 +414,7 @@ export function EmployeeDrawer({
                             }}
                             className={cn(
                               "h-full w-full origin-left rounded-full",
-                              isCoreCritical ? "bg-[#DC2626]" : "bg-[#255384]"
+                              isCoreCritical ? "bg-[#DC2626]" : "bg-gradient-to-r from-[#3F3F46] to-[#18181B]"
                             )}
                           />
                         </div>
@@ -457,7 +457,7 @@ export function EmployeeDrawer({
                       <button
                         type="button"
                         onClick={() => onSelectCompetency(row.competencyId)}
-                        className="text-left underline-offset-2 hover:text-[#255384] hover:underline"
+                        className="text-left underline-offset-2 hover:text-[#09090B] hover:underline"
                       >
                         {row.competencyName}
                       </button>{" "}
@@ -499,7 +499,7 @@ export function EmployeeDrawer({
                           <button
                             type="button"
                             onClick={() => onSelectCompetency(row.competencyId)}
-                            className="text-left underline-offset-2 hover:text-[#255384] hover:underline"
+                            className="text-left underline-offset-2 hover:text-[#09090B] hover:underline"
                           >
                             {row.competencyName}
                           </button>{" "}
@@ -558,7 +558,7 @@ export function EmployeeDrawer({
                           <button
                             type="button"
                             onClick={() => onSelectCompetency(row.competencyId)}
-                            className="text-left text-[13px] font-medium leading-snug text-[#111827] underline-offset-2 hover:text-[#255384] hover:underline"
+                            className="text-left text-[13px] font-medium leading-snug text-[#111827] underline-offset-2 hover:text-[#09090B] hover:underline"
                           >
                             {row.competencyName}
                           </button>
@@ -573,7 +573,7 @@ export function EmployeeDrawer({
                             {row.score} / {row.target}
                           </span>
                           {aboveTarget > 0 ? (
-                            <span className="rounded bg-[#DCE8F7] px-1.5 py-0.5 text-xs font-semibold text-[#1E3A5F]">
+                            <span className="rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-xs font-semibold text-[#18181B]">
                               +{aboveTarget}
                             </span>
                           ) : (
@@ -587,7 +587,7 @@ export function EmployeeDrawer({
                       <div className="relative h-1.5 w-full">
                         <div className="h-full w-full overflow-hidden rounded-full bg-[#F3F4F6]">
                           <div
-                            className="bar-fill-transition h-full w-full rounded-full bg-[#255384]"
+                            className="bar-fill-transition h-full w-full rounded-full bg-gradient-to-r from-[#3F3F46] to-[#18181B]"
                             style={{ transform: `scaleX(${factRatio})` }}
                           />
                         </div>

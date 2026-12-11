@@ -108,7 +108,7 @@ export function FilterBar({
               type="search"
               value={filterState.search}
               onChange={(e) => onChange({ search: e.target.value })}
-              placeholder="Поиск по ФИО или роли"
+              placeholder="Поиск по ФИО, роли"
               aria-label="Поиск по сотруднику"
               data-testid="filter-search"
               className="h-7 border-[#E5E7EB] bg-[#FAFAFA] pr-2 pl-8 text-xs text-[#111827] transition-colors placeholder:text-[#9CA3AF] focus-visible:bg-white"
@@ -285,7 +285,7 @@ export function FilterBar({
                   className={cn(
                     "inline-flex h-7 items-center gap-1 rounded-md border px-1.5 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
                     isBusFactorPreset
-                      ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
+                      ? "border-[#18181B] bg-gradient-to-b from-[#27272A] to-[#18181B] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                       : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
                   )}
                 >

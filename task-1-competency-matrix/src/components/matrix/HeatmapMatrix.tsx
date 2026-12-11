@@ -171,7 +171,7 @@ export function HeatmapMatrix({
                           <button
                             type="button"
                             aria-label="Как работает What-If моделирование"
-                            className="inline-flex cursor-pointer items-center gap-0.5 rounded px-0.5 text-[11px] font-medium text-[#4B5563] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#1E3A5F]/30 focus-visible:outline-none"
+                            className="inline-flex cursor-pointer items-center gap-0.5 rounded px-0.5 text-[11px] font-medium text-[#4B5563] hover:text-[#111827] focus-visible:ring-2 focus-visible:ring-[#18181B]/25 focus-visible:outline-none"
                           >
                             What-If
                             <HelpCircle className="size-3 text-[#6B7280]" aria-hidden="true" />
@@ -227,7 +227,7 @@ export function HeatmapMatrix({
                       }
                       onMouseLeave={() => setHoveredCoord(null)}
                       title={`${comp.name} - открыть шкалу BARS 0-4`}
-                      className="flex h-full min-h-[68px] w-full flex-col justify-between gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-[#1E3A5F]"
+                      className="flex h-full min-h-[68px] w-full flex-col justify-between gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-[#27272A]"
                     >
                       <div className="flex flex-col gap-0.5">
                         {isChangedCol && (
@@ -248,8 +248,8 @@ export function HeatmapMatrix({
                           className={cn(
                             "font-medium",
                             comp.criticality === "core"
-                              ? "text-[#4B5563]"
-                              : "text-[#255384]"
+                              ? "text-[#71717A]"
+                              : "text-[#27272A]"
                           )}
                         >
                           {comp.criticality === "core" ? "Ядро" : "Спец."}
@@ -338,7 +338,7 @@ export function HeatmapMatrix({
                         type="button"
                         data-testid={`employee-name-btn-${emp.id}`}
                         onClick={() => onSelectEmployee(emp.id)}
-                        className="group/name flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        className="group/name flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left focus-visible:ring-2 focus-visible:ring-[#27272A]"
                       >
                         <span
                           className={cn(
@@ -427,7 +427,7 @@ export function HeatmapMatrix({
                           }
                           aria-label={`${emp.name}, ${comp.name}: уровень ${score}, цель ${target}, разрыв ${gap}${isExcluded ? ", исключен из расчета" : ""}`}
                           className={cn(
-                            "relative flex h-8 w-full items-center justify-center gap-1 rounded-md px-1.5 text-sm font-semibold tabular-nums transition-all duration-150 hover:brightness-[0.97] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                            "relative flex h-8 w-full items-center justify-center gap-1 rounded-md px-1.5 text-sm font-semibold tabular-nums transition-all duration-150 hover:brightness-[0.97] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#27272A]",
                             isExcluded
                               ? EXCLUDED_CELL_STYLE
                               : LEVEL_BADGE_STYLES[score],

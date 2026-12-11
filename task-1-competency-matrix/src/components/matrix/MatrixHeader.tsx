@@ -111,7 +111,7 @@ export function MatrixHeader({
               type="button"
               aria-label="Срок актуальности AI-калибровки"
               className={cn(
-                "inline-flex cursor-pointer items-center gap-1 rounded px-0.5 focus-visible:ring-2 focus-visible:ring-[#1E3A5F]/30 focus-visible:outline-none",
+                "inline-flex cursor-pointer items-center gap-1 rounded px-0.5 focus-visible:ring-2 focus-visible:ring-[#18181B]/25 focus-visible:outline-none",
                 staleAiCount > 0 ? "font-medium text-[#B45309]" : "text-[#4B5563]"
               )}
             >
@@ -139,7 +139,7 @@ export function MatrixHeader({
             <button
               type="button"
               onClick={onClearTrigger}
-              className="font-medium text-[#255384] transition-colors hover:text-[#111827]"
+              className="font-medium text-[#27272A] transition-colors hover:text-[#09090B]"
             >
               Снять фильтр триггера
             </button>
@@ -362,7 +362,7 @@ export function MatrixHeader({
                     <motion.span
                       layoutId="header-tab-underline"
                       transition={{ type: "spring", duration: 0.28, bounce: 0.08 }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#1E3A5F]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#27272A] to-[#18181B]"
                       aria-hidden="true"
                     />
                   )}

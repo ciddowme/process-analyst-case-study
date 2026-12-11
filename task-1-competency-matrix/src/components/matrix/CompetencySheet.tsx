@@ -96,7 +96,7 @@ export function CompetencySheet({
               className={
                 competency.criticality === "core"
                   ? "text-[#111827]"
-                  : "text-[#255384]"
+                  : "text-[#27272A]"
               }
             >
               {competency.criticality === "core" ? "Ядро" : "Специализация"}
@@ -171,7 +171,7 @@ export function CompetencySheet({
                     key={level}
                     className={cn(
                       "flex flex-col gap-1 py-2.5 text-[13px]",
-                      isViewerLevel && "bg-[#F3F6FA]/60 px-2"
+                      isViewerLevel && "bg-[#F4F4F5]/80 px-2"
                     )}
                   >
                     <div className="flex flex-wrap items-center gap-2">
@@ -190,12 +190,12 @@ export function CompetencySheet({
                         </span>
                       )}
                       {matchingTargetGrades.length > 0 && (
-                        <span className="rounded bg-[#F3F6FA] px-1.5 py-0.5 text-[11px] font-medium text-[#1E3A5F]">
+                        <span className="rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-[11px] font-medium text-[#18181B]">
                           Цель: {matchingTargetGrades.join(", ")}
                         </span>
                       )}
                       {isViewerLevel && (
-                        <span className="rounded bg-[#255384] px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                        <span className="rounded bg-gradient-to-b from-[#27272A] to-[#18181B] px-1.5 py-0.5 text-[11px] font-semibold text-white">
                           Ваш уровень
                         </span>
                       )}
@@ -265,7 +265,7 @@ export function CompetencySheet({
                   return (
                     <div
                       key={emp.id}
-                      className="flex items-center gap-1.5 rounded-md bg-[#F3F6FA] px-2.5 py-1 text-xs text-[#1E3A5F]"
+                      className="flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-[#F4F4F5] px-2.5 py-1 text-xs text-[#18181B]"
                     >
                       <span className="font-medium">{emp.name}</span>
                       {view.roleMode === "manager" && (
