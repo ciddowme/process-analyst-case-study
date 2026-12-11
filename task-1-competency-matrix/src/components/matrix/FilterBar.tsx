@@ -97,10 +97,10 @@ export function FilterBar({
   return (
     <section
       aria-label="Фильтры и панель инструментов матрицы"
-      className="flex flex-wrap items-center justify-between gap-2 py-1.5"
+      className="flex flex-wrap items-center justify-between gap-1.5 py-1.5"
     >
       {/* Left: flat Linear-style compact filter controls */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         {isManager && (
           <div className="relative w-full shrink-0 sm:w-[202px]">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#6B7280]" />
@@ -125,7 +125,7 @@ export function FilterBar({
               size="sm"
               aria-label="Фильтр по грейду"
               data-testid="filter-grade"
-              className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
+              className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-1.5 text-xs text-[#111827] hover:bg-[#F4F4F5]"
             >
               <SelectValue placeholder="Грейд" />
             </SelectTrigger>
@@ -161,7 +161,7 @@ export function FilterBar({
             size="sm"
             aria-label="Фильтр по категории"
             data-testid="filter-category"
-            className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
+            className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-1.5 text-xs text-[#111827] hover:bg-[#F4F4F5]"
           >
             <SelectValue placeholder="Категория" />
           </SelectTrigger>
@@ -190,7 +190,7 @@ export function FilterBar({
                 size="sm"
                 aria-label="Фильтр по компетенции"
                 data-testid="filter-competency"
-                className="h-7 w-auto max-w-[168px] border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
+                className="h-7 w-auto max-w-[144px] border-[#E5E7EB] bg-[#FAFAFA] px-1.5 text-xs text-[#111827] hover:bg-[#F4F4F5]"
               >
                 <SelectValue placeholder="Компетенция" />
               </SelectTrigger>
@@ -229,7 +229,7 @@ export function FilterBar({
                 size="sm"
                 aria-label="Фильтр по критичности"
                 data-testid="filter-criticality"
-                className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
+                className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-1.5 text-xs text-[#111827] hover:bg-[#F4F4F5]"
               >
                 <SelectValue placeholder="Критичность" />
               </SelectTrigger>
@@ -255,7 +255,7 @@ export function FilterBar({
             size="sm"
             aria-label="Фильтр по разрыву"
             data-testid="filter-gap"
-            className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-2 text-xs text-[#111827] hover:bg-[#F4F4F5]"
+            className="h-7 w-auto border-[#E5E7EB] bg-[#FAFAFA] px-1.5 text-xs text-[#111827] hover:bg-[#F4F4F5]"
           >
             <SelectValue placeholder="Разрыв" />
           </SelectTrigger>
@@ -273,7 +273,7 @@ export function FilterBar({
       </div>
 
       {/* Right: quiet scenario shortcuts + live counter + progressive disclosure BARS legend */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         {isManager ? (
           <>
             <Tooltip>
@@ -283,7 +283,7 @@ export function FilterBar({
                   data-testid="preset-bus-factor"
                   onClick={onShowBusFactorRisks}
                   className={cn(
-                    "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                    "inline-flex h-7 items-center gap-1 rounded-md border px-1.5 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
                     isBusFactorPreset
                       ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
                       : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
@@ -312,7 +312,7 @@ export function FilterBar({
                   data-testid="preset-stress-test"
                   onClick={onRunStressTest}
                   className={cn(
-                    "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                    "inline-flex h-7 items-center gap-1 rounded-md border px-1.5 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
                     isStressTestPreset
                       ? "border-[#B45309] bg-[#FEF3C7] text-[#78350F]"
                       : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
@@ -336,7 +336,7 @@ export function FilterBar({
 
             <span
               data-testid="matrix-shown-counter"
-              className="px-1.5 text-xs text-[#4B5563] tabular-nums"
+              className="px-1 text-xs text-[#4B5563] tabular-nums"
               title="Верхние триггеры считаются по всему активному составу"
             >
               {shownEmployeesCount} из {totalEmployeesCount} · {shownCompetenciesCount} из{" "}
