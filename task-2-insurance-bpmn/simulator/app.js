@@ -1586,7 +1586,7 @@
       focusNodes(risk.focusIds);
     }
     if (risk && dom.riskDetail && typeof dom.riskDetail.scrollIntoView === 'function') {
-      requestAnimationFrame(() => dom.riskDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      requestAnimationFrame(() => dom.riskDetail.scrollIntoView({ behavior: 'auto', block: 'nearest' }));
     }
   }
 

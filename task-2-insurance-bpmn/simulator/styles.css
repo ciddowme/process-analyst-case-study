@@ -576,6 +576,7 @@ button {
   flex-direction: column;
   overflow-y: auto;
   overflow-x: visible;
+  scroll-padding-bottom: 16px;
 }
 
 .left-sidebar::-webkit-scrollbar {
@@ -1179,6 +1180,7 @@ button {
   background: #fffcf5;
   font-size: 12.5px;
   line-height: 1.45;
+  scroll-margin-bottom: 16px;
 }
 
 .risk-detail-title {
