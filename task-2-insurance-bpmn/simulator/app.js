@@ -2229,7 +2229,7 @@
 
     dom.btnDownloadBpmn.addEventListener('click', () => {
       triggerDownload(
-        'insurance-policy-purchase.bpmn',
+        'Схема_покупки_страхового_полиса.bpmn',
         './assets/insurance-policy-purchase.bpmn',
         window.BPMN_BUNDLE_DATA?.bpmnBase64,
         'application/xml'
@@ -2237,7 +2237,7 @@
     });
     dom.btnDownloadSvg.addEventListener('click', () => {
       triggerDownload(
-        'insurance-policy-purchase.svg',
+        'Схема_покупки_страхового_полиса.svg',
         './assets/insurance-policy-purchase.svg',
         window.BPMN_BUNDLE_DATA?.svgBase64,
         'image/svg+xml'
@@ -2245,7 +2245,7 @@
     });
     dom.btnDownloadPng.addEventListener('click', () => {
       triggerDownload(
-        'insurance-policy-purchase.png',
+        'Схема_покупки_страхового_полиса.png',
         './assets/insurance-policy-purchase.png',
         window.BPMN_BUNDLE_DATA?.pngBase64,
         'image/png'

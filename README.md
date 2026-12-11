@@ -12,18 +12,18 @@
 ## Состав репозитория
 
 ### 1. Готовый комплект для проверки (`delivery-package/`)
-- [COVER_LETTER.md](./delivery-package/COVER_LETTER.md) - готовое сопроводительное сообщение с описанием и ссылками.
-- Задание 1 (`delivery-package/task-1-competency-matrix/`):
-  - [METHODOLOGY_AND_GOVERNANCE.md](./delivery-package/task-1-competency-matrix/METHODOLOGY_AND_GOVERNANCE.md) - обоснование компетенций, шкалы BARS `0-4`, ролей/грейдов, правил Governance и сценариев использования в команде (6-7 минут чтения).
-  - [EXECUTIVE_AI_LOG.md](./delivery-package/task-1-competency-matrix/EXECUTIVE_AI_LOG.md) - краткий отчет о заданных ограничениях, автопроверках и 5 реальных ошибках ИИ, пойманных по ходу работы.
-  - [AI_DIALOG_LOG_CLEAN.md](./delivery-package/task-1-competency-matrix/AI_DIALOG_LOG_CLEAN.md) - очищенная история промптов аналитика и ключевых ответов ИИ по всем этапам.
-  - `screenshots/` - 7 актуальных скриншотов основных экранов (`1440x900`).
-- Задание 2 (`delivery-package/task-2-insurance-bpmn/`):
-  - [insurance-policy-purchase.bpmn](./delivery-package/task-2-insurance-bpmn/insurance-policy-purchase.bpmn) - чистый стандарт OMG BPMN 2.0 XML (открывается в Camunda Modeler и `demo.bpmn.io` с 0 ошибок и предупреждений).
-  - [insurance-policy-purchase.png](./delivery-package/task-2-insurance-bpmn/insurance-policy-purchase.png) и [insurance-policy-purchase.svg](./delivery-package/task-2-insurance-bpmn/insurance-policy-purchase.svg) - растровый и векторный рендер диаграммы.
-  - [ONE_PAGER.md](./delivery-package/task-2-insurance-bpmn/ONE_PAGER.md) и [one-pager-a4.pdf](./delivery-package/task-2-insurance-bpmn/one-pager-a4.pdf) - One-Pager с границами, допущениями и 6 рисками продакшена (`R1-R6`) ровно на 1 лист A4.
-  - [EXECUTIVE_AI_LOG.md](./delivery-package/task-2-insurance-bpmn/EXECUTIVE_AI_LOG.md) и [AI_DIALOG_LOG_CLEAN.md](./delivery-package/task-2-insurance-bpmn/AI_DIALOG_LOG_CLEAN.md) - отчет о контроле ИИ и очищенная история промптов/ответов.
-  - `screenshots/` - 6 актуальных скриншотов симулятора и One-Pager (`1440x900`).
+- [Сопроводительное_письмо.md](./delivery-package/Сопроводительное_письмо.md) - готовое сопроводительное сообщение с описанием и ссылками.
+- Задание 1 (`delivery-package/Задание_1_Матрица_компетенций/`):
+  - [Методология_и_правила_оценки.md](./delivery-package/Задание_1_Матрица_компетенций/Методология_и_правила_оценки.md) - обоснование компетенций, шкалы BARS `0-4`, ролей/грейдов, правил Governance и сценариев использования в команде (6-7 минут чтения).
+  - [Отчет_по_работе_с_ИИ.md](./delivery-package/Задание_1_Матрица_компетенций/Отчет_по_работе_с_ИИ.md) - краткий отчет о заданных ограничениях, автопроверках и 5 реальных ошибках ИИ, пойманных по ходу работы.
+  - [История_промптов_и_ответов_ИИ.md](./delivery-package/Задание_1_Матрица_компетенций/История_промптов_и_ответов_ИИ.md) - очищенная история промптов аналитика и ключевых ответов ИИ по всем этапам.
+  - `Скриншоты/` - 7 актуальных скриншотов основных экранов (`1440x900`).
+- Задание 2 (`delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/`):
+  - [Схема_покупки_страхового_полиса.bpmn](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/Схема_покупки_страхового_полиса.bpmn) - чистый стандарт OMG BPMN 2.0 XML (открывается в Camunda Modeler и `demo.bpmn.io` с 0 ошибок и предупреждений).
+  - [Схема_покупки_страхового_полиса.png](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/Схема_покупки_страхового_полиса.png) и [Схема_покупки_страхового_полиса.svg](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/Схема_покупки_страхового_полиса.svg) - растровый и векторный рендер диаграммы.
+  - [Сводка_One_Pager.md](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/Сводка_One_Pager.md) и [Сводка_One_Pager_A4.pdf](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/Сводка_One_Pager_A4.pdf) - One-Pager с границами, допущениями и 6 рисками продакшена (`R1-R6`) ровно на 1 лист A4.
+  - [Отчет_по_работе_с_ИИ.md](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/Отчет_по_работе_с_ИИ.md) и [История_промптов_и_ответов_ИИ.md](./delivery-package/Задание_2_Покупка_страхового_полиса_BPMN/История_промптов_и_ответов_ИИ.md) - отчет о контроле ИИ и очищенная история промптов/ответов.
+  - `Скриншоты/` - 6 актуальных скриншотов симулятора и One-Pager (`1440x900`).
 
 ### 2. Исходные проекты и автопроверки
 - `task-1-competency-matrix/` - React + Vite + TypeScript + Tailwind + shadcn/ui + Zod + 37 модульных тестов Vitest + браузерная проверка (`npm run check`).
