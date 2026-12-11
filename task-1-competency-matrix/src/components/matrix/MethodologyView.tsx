@@ -136,7 +136,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
 
         {roleMode === "manager" ? (
           <div className="grid grid-cols-1 gap-x-8 gap-y-5 pt-1 sm:grid-cols-2">
-            <div className="border-l-2 border-[#DC2626]/40 pl-3.5 text-xs">
+            <div className="border-l-2 border-[#DC2626]/40 pl-3.5 text-[13px]">
               <div className="flex items-center gap-1.5 font-semibold text-[#991B1B]">
                 <ShieldAlert className="size-3.5 shrink-0" />
                 Bus Factor &lt;= 1 ({bfItems.length}{" "}
@@ -192,7 +192,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#E5E7EB] pl-3.5 text-xs">
+            <div className="border-l-2 border-[#E5E7EB] pl-3.5 text-[13px]">
               <div className="font-semibold text-[#111827]">
                 Разрывы Ядра и системные провалы
               </div>
@@ -231,7 +231,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#255384]/40 pl-3.5 text-xs">
+            <div className="border-l-2 border-[#255384]/40 pl-3.5 text-[13px]">
               <div className="font-semibold text-[#1E3A5F]">
                 Калибровка потенциала ({potentialItems.length}{" "}
                 {pluralRu(
@@ -248,21 +248,21 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
                     <strong className="font-medium text-[#111827]">
                       {item.employeeName}
                     </strong>{" "}
-                    ({item.currentGrade} -&gt; {item.nextGrade}): Ядро{" "}
+                    (переход с {item.currentGrade} на {item.nextGrade}): Ядро{" "}
                     {item.coreClosedCount} из {coreComps.length}, превышено{" "}
                     {item.exceededCoreCompetencyIds.length} растущих
                     компетенций, TTL актуален.
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-[11px] text-[#6B7280]">
+              <p className="mt-1.5 text-xs text-[#4B5563]">
                 Только повод для калибровочной комиссии; не дает
                 автоматического повышения без бизнес-результата, роли и бюджета
                 ФОТ.
               </p>
             </div>
 
-            <div className="border-l-2 border-[#D97706]/50 pl-3.5 text-xs">
+            <div className="border-l-2 border-[#D97706]/50 pl-3.5 text-[13px]">
               <div className="font-semibold text-[#92400E]">
                 Устаревшая AI-калибровка &gt;180 дн. ({staleAiIds.length}{" "}
                 {pluralRu(
@@ -292,7 +292,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
                   );
                 })}
               </ul>
-              <p className="mt-1.5 text-[11px] text-[#6B7280]">
+              <p className="mt-1.5 text-xs text-[#4B5563]">
                 В прототипе хранится одна дата калибровки на сотрудника:
                 просрочка &gt;180 дн. затрагивает только 6-месячные AI-навыки, а
                 оценки методик с TTL 12 мес. (включая Six Sigma) актуальны.
@@ -304,7 +304,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
             data-testid="methodology-employee-summary"
             className="grid grid-cols-1 gap-x-8 gap-y-5 pt-1 sm:grid-cols-2"
           >
-            <div className="border-l-2 border-[#DC2626]/40 pl-3.5 text-xs">
+            <div className="border-l-2 border-[#DC2626]/40 pl-3.5 text-[13px]">
               <div className="flex items-center gap-1.5 font-semibold text-[#991B1B]">
                 <ShieldAlert className="size-3.5 shrink-0" />
                 Фокусы устойчивости (обезличенно)
@@ -325,7 +325,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#E5E7EB] pl-3.5 text-xs">
+            <div className="border-l-2 border-[#E5E7EB] pl-3.5 text-[13px]">
               <div className="font-semibold text-[#111827]">
                 Командные фокусы обучения (обезличенно)
               </div>
@@ -354,7 +354,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#D97706]/50 pl-3.5 text-xs">
+            <div className="border-l-2 border-[#D97706]/50 pl-3.5 text-[13px]">
               <div className="font-semibold text-[#92400E]">
                 Актуальность калибровки по команде (обезличенно)
               </div>
@@ -377,7 +377,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
               </ul>
             </div>
 
-            <div className="border-l-2 border-[#255384]/40 pl-3.5 text-xs">
+            <div className="border-l-2 border-[#255384]/40 pl-3.5 text-[13px]">
               <div className="font-semibold text-[#1E3A5F]">
                 Приватность и фокус развития
               </div>
@@ -412,7 +412,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
           с командным требованием минимум 2 носителей уровня 3+.
         </p>
 
-        <ul className="flex flex-col divide-y divide-[#F3F4F6] text-xs leading-relaxed text-[#4B5563]">
+        <ul className="flex flex-col divide-y divide-[#F3F4F6] text-[13px] leading-relaxed text-[#374151]">
           <li className="py-2 first:pt-0">
             <strong className="font-medium text-[#111827]">
               Запрет на усреднение шкалы:
@@ -435,9 +435,9 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
             <strong className="font-medium text-[#111827]">
               Софт-шкала по масштабу влияния:
             </strong>{" "}
-            0 (не проявлено) -&gt; 1 (личная задача) -&gt; 2 (своя команда)
-            -&gt; 3 (кросс-функциональные рабочие группы) -&gt; 4 (уровень
-            компании и дирекций).
+            от 0 (не проявлено) через 1 (личная задача), 2 (своя команда) и 3
+            (кросс-функциональные рабочие группы) к 4 (уровень компании и
+            дирекций).
           </li>
           <li className="py-2">
             <strong className="font-medium text-[#111827]">
@@ -461,16 +461,16 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
             </span>{" "}
             Ядра + превышение цели следующего грейда по{" "}
             <span className="font-mono text-[#111827]">&gt;=5/10</span> растущим
-            компетенциям для Middle -&gt; Senior или по{" "}
-            <span className="font-mono text-[#111827]">&gt;=3/5</span> для Senior
-            -&gt; Lead + актуальный TTL).
+            компетенциям для перехода с Middle на Senior или по{" "}
+            <span className="font-mono text-[#111827]">&gt;=3/5</span> для
+            перехода с Senior на Lead + актуальный TTL).
           </li>
         </ul>
 
         {/* Compact hairline vacancy-to-competency traceability table */}
         <div className="overflow-x-auto border-y border-[#EAEAEA]">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead className="bg-[#FAFAFA] text-[#6B7280]">
+          <table className="w-full border-collapse text-left text-[13px]">
+            <thead className="bg-[#FAFAFA] text-xs text-[#4B5563]">
               <tr>
                 <th className="border-b border-[#EAEAEA] px-3 py-2 font-medium">
                   Требование вакансии
@@ -521,7 +521,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
         </h3>
 
         <div className="grid grid-cols-1 gap-6 pt-1 sm:grid-cols-2 sm:gap-8">
-          <div className="text-xs leading-relaxed">
+          <div className="text-[13px] leading-relaxed">
             <h4 className="font-semibold text-[#111827]">
               Калибровка по артефактам и TTL
             </h4>
@@ -530,8 +530,8 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
                 <strong className="font-medium text-[#111827]">
                   3-шаговый цикл каждые 6 месяцев:
                 </strong>{" "}
-                самооценка со ссылками на артефакты -&gt; валидация
-                Lead/руководителем практики по BARS -&gt; калибровочная сессия.
+                самооценка со ссылками на артефакты, затем валидация
+                Lead/руководителем практики по BARS и калибровочная сессия.
                 Руководитель практики (11-я роль вне таблицы) оценивает грейд
                 Lead.
               </li>
@@ -567,7 +567,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
             </ul>
           </div>
 
-          <div className="text-xs leading-relaxed sm:border-l sm:border-[#EAEAEA] sm:pl-8">
+          <div className="text-[13px] leading-relaxed sm:border-l sm:border-[#EAEAEA] sm:pl-8">
             <h4 className="font-semibold text-[#111827]">
               Защита от карательного сценария, Senior IC и RBAC
             </h4>
@@ -616,7 +616,7 @@ export function MethodologyView({ dataset, roleMode }: MethodologyViewProps) {
           4. Как использовать карту в работе команды
         </h3>
 
-        <ol className="flex flex-col divide-y divide-[#F3F4F6] border-t border-[#EAEAEA] pt-2 text-xs leading-relaxed text-[#374151]">
+        <ol className="flex flex-col divide-y divide-[#F3F4F6] border-t border-[#EAEAEA] pt-2 text-[13px] leading-relaxed text-[#374151]">
           <li className="py-2 first:pt-1">
             <strong className="font-medium text-[#111827]">
               1. Проведение 1-on-1 и план развития:

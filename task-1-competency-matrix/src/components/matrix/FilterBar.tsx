@@ -14,6 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { LEVEL_BADGE_STYLES } from "./scoreStyles";
 import type {
@@ -98,7 +103,7 @@ export function FilterBar({
       <div className="flex flex-wrap items-center gap-1.5">
         {isManager && (
           <div className="relative w-full shrink-0 sm:w-[228px]">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#6B7280]" />
             <Input
               type="search"
               value={filterState.search}
@@ -271,39 +276,53 @@ export function FilterBar({
       <div className="flex flex-wrap items-center gap-1.5">
         {isManager ? (
           <>
-            <button
-              type="button"
-              data-testid="preset-bus-factor"
-              onClick={onShowBusFactorRisks}
-              className={cn(
-                "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
-                isBusFactorPreset
-                  ? "border-[#111827] bg-[#111827] text-white"
-                  : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
-              )}
-            >
-              <ShieldAlert className="size-3" />
-              Риски BF
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  data-testid="preset-bus-factor"
+                  onClick={onShowBusFactorRisks}
+                  className={cn(
+                    "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                    isBusFactorPreset
+                      ? "border-[#111827] bg-[#111827] text-white"
+                      : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
+                  )}
+                >
+                  <ShieldAlert className="size-3" />
+                  Риски BF
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Показывает навыки, где остался 0 или 1 специалист с уровнем 3 или 4 (зависимость от одного человека).
+              </TooltipContent>
+            </Tooltip>
 
-            <button
-              type="button"
-              data-testid="preset-stress-test"
-              onClick={onRunStressTest}
-              className={cn(
-                "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
-                isStressTestPreset
-                  ? "border-[#B45309] bg-[#FEF3C7] text-[#78350F]"
-                  : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
-              )}
-            >
-              <AlertTriangle className="size-3" />
-              Уход Lead
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  data-testid="preset-stress-test"
+                  onClick={onRunStressTest}
+                  className={cn(
+                    "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98]",
+                    isStressTestPreset
+                      ? "border-[#B45309] bg-[#FEF3C7] text-[#78350F]"
+                      : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F4F4F5] hover:text-[#111827]"
+                  )}
+                >
+                  <AlertTriangle className="size-3" />
+                  Уход Lead
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Стресс-тест: временно исключает Lead из расчета, чтобы увидеть, какие компетенции останутся без подстраховки.
+              </TooltipContent>
+            </Tooltip>
 
             <span
               data-testid="matrix-shown-counter"
-              className="px-1.5 text-[11px] text-[#6B7280] tabular-nums"
+              className="px-1.5 text-xs text-[#4B5563] tabular-nums"
               title="Верхние триггеры считаются по всему активному составу"
             >
               {shownEmployeesCount} из {totalEmployeesCount} · {shownCompetenciesCount} из{" "}

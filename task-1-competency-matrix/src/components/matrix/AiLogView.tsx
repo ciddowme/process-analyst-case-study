@@ -105,7 +105,7 @@ export function AiLogView() {
           <h3 className="text-sm font-semibold text-[#111827]">
             1. Решения аналитика и ограничения
           </h3>
-          <ul className="flex flex-col divide-y divide-[#F3F4F6] text-xs leading-relaxed text-[#4B5563]">
+          <ul className="flex flex-col divide-y divide-[#F3F4F6] text-[13px] leading-relaxed text-[#374151]">
             {START_RULES.map((rule) => (
               <li key={rule.title} className="py-2 first:pt-0 last:pb-0">
                 <strong className="font-medium text-[#111827]">
@@ -121,14 +121,14 @@ export function AiLogView() {
           <h3 className="text-sm font-semibold text-[#111827]">
             2. Какие автопроверки держали качество
           </h3>
-          <ul className="flex flex-col divide-y divide-[#F3F4F6] text-xs leading-relaxed text-[#4B5563]">
+          <ul className="flex flex-col divide-y divide-[#F3F4F6] text-[13px] leading-relaxed text-[#374151]">
             <li className="py-2 first:pt-0">
               <strong className="font-medium text-[#111827]">
                 4-уровневый конвейер качества:
               </strong>{" "}
-              строгая проверка типов -&gt; валидация схемы данных -&gt;
-              модульные тесты расчетов (включая крайние случаи) -&gt; живой
-              браузер Chrome.
+              строгая проверка типов, валидация схемы данных, модульные тесты
+              расчетов (включая крайние случаи) и сквозная проверка в живом
+              браузере Chrome.
             </li>
             <li className="py-2">
               <strong className="font-medium text-[#111827]">
@@ -160,7 +160,7 @@ export function AiLogView() {
           {AI_MISTAKES.map((item) => (
             <div
               key={item.title}
-              className="flex flex-col gap-1 border-l-2 border-[#E5E7EB] pl-3.5 text-xs leading-relaxed"
+              className="flex flex-col gap-1 border-l-2 border-[#E5E7EB] pl-3.5 text-[13px] leading-relaxed"
             >
               <div className="flex items-center gap-1.5 font-semibold text-[#111827]">
                 <ShieldAlert className="size-3.5 shrink-0 text-[#6B7280]" />
@@ -190,8 +190,8 @@ export function AiLogView() {
         </h3>
 
         <div className="overflow-x-auto border-y border-[#EAEAEA]">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead className="bg-[#FAFAFA] text-[#6B7280]">
+          <table className="w-full border-collapse text-left text-[13px]">
+            <thead className="bg-[#FAFAFA] text-xs text-[#4B5563]">
               <tr>
                 <th className="border-b border-[#EAEAEA] px-3 py-2 font-medium">
                   Этап

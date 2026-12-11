@@ -117,22 +117,22 @@ export function CompetencySheet({
 
         <div className="flex flex-col gap-5 p-5">
           {/* Vacancy traceability and verifiable artifacts */}
-          <section className="flex flex-col gap-3 border-b border-[#EAEAEA] pb-4 text-xs">
+          <section className="flex flex-col gap-3 border-b border-[#EAEAEA] pb-4 text-[13px]">
             <div>
               <h3 className="font-semibold text-[#111827]">
                 Трассировка к вакансии
               </h3>
-              <p className="mt-1 leading-relaxed text-[#4B5563]">
+              <p className="mt-1 leading-relaxed text-[#374151]">
                 {competency.vacancyTraceability}
               </p>
             </div>
 
             <div className="pt-1">
               <h3 className="flex items-center gap-1.5 font-semibold text-[#111827]">
-                <FileCheck2 className="size-3.5 text-[#6B7280]" />
+                <FileCheck2 className="size-3.5 text-[#4B5563]" />
                 Проверяемые артефакты для уровня 2-4
               </h3>
-              <p className="mt-1 leading-relaxed text-[#4B5563]">
+              <p className="mt-1 leading-relaxed text-[#374151]">
                 {competency.verifiableArtifacts}
               </p>
             </div>
@@ -144,12 +144,12 @@ export function CompetencySheet({
             className="flex flex-col gap-2.5"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#111827]">
+              <h3 className="text-[15px] font-semibold text-[#111827]">
                 Поведенческая шкала BARS (0-4)
               </h3>
-              <span className="text-[11px] text-[#6B7280]">
+              <span className="text-xs text-[#4B5563]">
                 {category?.barsKind === "soft"
-                  ? "Масштаб влияния: задача -> компания"
+                  ? "Масштаб влияния: от задачи до компании"
                   : "Уровень 3 = автономное мастерство"}
               </span>
             </div>
@@ -170,7 +170,7 @@ export function CompetencySheet({
                   <div
                     key={level}
                     className={cn(
-                      "flex flex-col gap-1 py-2.5 text-xs",
+                      "flex flex-col gap-1 py-2.5 text-[13px]",
                       isViewerLevel && "bg-[#F3F6FA]/60 px-2"
                     )}
                   >
@@ -178,7 +178,7 @@ export function CompetencySheet({
                       <span
                         data-testid={`bars-level-badge-${level}`}
                         className={cn(
-                          "inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold tabular-nums",
+                          "inline-flex size-5 shrink-0 items-center justify-center rounded text-xs font-semibold tabular-nums",
                           LEVEL_BADGE_STYLES[level as Score]
                         )}
                       >
@@ -190,17 +190,17 @@ export function CompetencySheet({
                         </span>
                       )}
                       {matchingTargetGrades.length > 0 && (
-                        <span className="rounded bg-[#F3F6FA] px-1.5 py-0.5 text-[10px] font-medium text-[#1E3A5F]">
+                        <span className="rounded bg-[#F3F6FA] px-1.5 py-0.5 text-[11px] font-medium text-[#1E3A5F]">
                           Цель: {matchingTargetGrades.join(", ")}
                         </span>
                       )}
                       {isViewerLevel && (
-                        <span className="rounded bg-[#255384] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span className="rounded bg-[#255384] px-1.5 py-0.5 text-[11px] font-semibold text-white">
                           Ваш уровень
                         </span>
                       )}
                     </div>
-                    <p className="pl-7 leading-relaxed text-[#4B5563]">
+                    <p className="pl-7 leading-relaxed text-[#374151]">
                       {indicatorText.replace(/^\d+\s*-\s*/, "")}
                     </p>
                   </div>

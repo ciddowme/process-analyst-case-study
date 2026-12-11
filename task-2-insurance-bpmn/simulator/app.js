@@ -1032,7 +1032,7 @@
           }</p>
           ${
             isFoundCheck
-              ? renderInsurersStatus('Ответили 12 из 12 СК -&gt; найдено 3 подходящих тарифа (от 7 450 ₽)', 'Проверка «Полисы найдены?»: да', 100, 'is-success')
+              ? renderInsurersStatus('Ответили 12 из 12 СК: найдено 3 подходящих тарифа (от 7 450 ₽)', 'Проверка «Полисы найдены?»: да', 100, 'is-success')
               : renderInsurersStatus('Ответили 7 из 12 СК', 'Ждем остальных: таймаут на каждую СК 10-20 с', 58, '')
           }
           <button type="button" class="btn-outline btn-md btn-block" id="proto-btn-advance">
@@ -1057,9 +1057,9 @@
           <h3 class="proto-title">Повторный опрос СК</h3>
           <div class="diff-box">
             <strong>Было -&gt; Стало: параметры расширены</strong>
-            Убрано ограничение по стажу водителя (стаж от 5 лет -&gt; любой стаж), расширен перечень условий ОСАГО.
+            Убрано ограничение по стажу водителя (любой стаж вместо порога от 5 лет), расширен перечень условий ОСАГО.
           </div>
-          ${renderInsurersStatus('Параметры обновлены -&gt; ответили 12 СК, найдено 3 подходящих тарифа (от 7 450 ₽)', 'Карточки с ценами покажем на витрине', 100, 'is-success')}
+          ${renderInsurersStatus('Параметры обновлены: ответили 12 СК, найдено 3 подходящих тарифа (от 7 450 ₽)', 'Карточки с ценами покажем на витрине', 100, 'is-success')}
           <button type="button" class="btn-outline btn-md btn-block" id="proto-btn-advance">
             Продолжить шаг
           </button>
@@ -1507,9 +1507,15 @@
 
     const selected = RISKS.find((r) => r.code === state.selectedRiskCode);
     dom.btnClearRisk.classList.toggle('is-hidden', !selected);
+    const oldHint = dom.risksList.parentElement?.querySelector('.risks-empty-hint');
+    if (oldHint) oldHint.remove();
     if (!selected) {
       dom.riskDetail.classList.add('is-hidden');
       dom.riskDetail.innerHTML = '';
+      const hintEl = document.createElement('p');
+      hintEl.className = 'risks-empty-hint';
+      hintEl.textContent = 'Нажмите R1-R6, чтобы подсветить узел на схеме и увидеть разбор риска.';
+      dom.risksList.insertAdjacentElement('afterend', hintEl);
     } else {
       dom.riskDetail.classList.remove('is-hidden');
       dom.riskDetail.innerHTML = `
@@ -1923,7 +1929,7 @@
       return `Запись данных в «${tgtName}»`;
     }
     const title = bo.name ? `«${bo.name}»` : 'Переход';
-    return `${title}: ${srcName} -> ${tgtName}`;
+    return `${title}: от «${srcName}» к «${tgtName}»`;
   }
 
   function formatBpmnType(bo) {

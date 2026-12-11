@@ -7,7 +7,7 @@ import {
 import { cn, pluralRu } from "@/lib/utils";
 import { AnimatedCount } from "./AnimatedCount";
 import type { RbacView } from "@/domain/analytics";
-import type { Competency, Employee, Grade, TriggerFilter } from "@/domain/schema";
+import type { Competency, Employee, TriggerFilter } from "@/domain/schema";
 
 interface TriggerKpiStripProps {
   view: RbacView;
@@ -17,12 +17,6 @@ interface TriggerKpiStripProps {
   activeTrigger: TriggerFilter;
   onToggleTrigger: (trigger: Exclude<TriggerFilter, "none">) => void;
 }
-
-const SHORT_GRADE: Record<Grade, string> = {
-  Middle: "Mid",
-  Senior: "Sen",
-  Lead: "Lead",
-};
 
 function formatRuDate(isoDate: string): string {
   const parts = isoDate.split("-");
@@ -47,24 +41,24 @@ export function TriggerKpiStrip({
       >
         <div className="grid grid-cols-1 divide-y divide-[#EAEAEA] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           <div className="flex flex-col justify-between gap-1.5 py-3 pr-4">
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="text-xs font-medium text-[#4B5563]">
               Обязательное Ядро
             </span>
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-2xl font-semibold tracking-tight text-[#111827]">
                 <AnimatedCount value={personalSummary.coreClosedCount} />
               </span>
-              <span className="text-xs text-[#6B7280]">
+              <span className="text-xs text-[#4B5563]">
                 из {personalSummary.coreTotalCount} закрыто
               </span>
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-[13px] text-[#374151]">
               Компетенции грейда {viewerEmployee.grade}
             </p>
           </div>
 
           <div className="flex flex-col justify-between gap-1.5 py-3 sm:pl-4 lg:px-4">
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="text-xs font-medium text-[#4B5563]">
               Критические разрывы Ядра
             </span>
             <div className="flex items-baseline gap-1.5 tabular-nums">
@@ -77,7 +71,7 @@ export function TriggerKpiStrip({
                     : "text-[#111827]"
                 )}
               />
-              <span className="text-xs text-[#6B7280]">
+              <span className="text-xs text-[#4B5563]">
                 {pluralRu(
                   personalSummary.criticalGapCount,
                   "разрыв",
@@ -86,13 +80,13 @@ export function TriggerKpiStrip({
                 )}
               </span>
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-[13px] text-[#374151]">
               Отставание от цели 2+ ступени (фокус 1-on-1)
             </p>
           </div>
 
           <div className="flex flex-col justify-between gap-1.5 py-3 lg:px-4">
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="text-xs font-medium text-[#4B5563]">
               Калибровка AI (6 мес.)
             </span>
             <div className="flex items-baseline gap-2 tabular-nums">
@@ -109,7 +103,7 @@ export function TriggerKpiStrip({
                   : "Актуальна"}
               </span>
             </div>
-            <p className="text-xs text-[#6B7280] tabular-nums">
+            <p className="text-xs text-[#4B5563] tabular-nums">
               Базовая (12 мес.):{" "}
               <span
                 className={
@@ -127,7 +121,7 @@ export function TriggerKpiStrip({
           </div>
 
           <div className="flex flex-col justify-between gap-1.5 py-3 sm:pl-4">
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="text-xs font-medium text-[#4B5563]">
               Командные фокусы
             </span>
             <div className="flex items-baseline gap-1.5 tabular-nums">
@@ -135,7 +129,7 @@ export function TriggerKpiStrip({
                 value={personalSummary.teamFocusCount}
                 className="text-2xl font-semibold tracking-tight text-[#111827]"
               />
-              <span className="text-xs text-[#6B7280]">
+              <span className="text-xs text-[#4B5563]">
                 {pluralRu(
                   personalSummary.teamFocusCount,
                   "фокус",
@@ -144,7 +138,7 @@ export function TriggerKpiStrip({
                 )}
               </span>
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-[13px] text-[#374151]">
               Обезличенные темы обучения
             </p>
           </div>
@@ -243,7 +237,7 @@ export function TriggerKpiStrip({
                   data-testid="formula-toggle-bus_factor"
                   aria-label="Формула триггера Bus Factor"
                   onClick={(e) => e.stopPropagation()}
-                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
                 >
                   <Info className="size-3.5" />
                 </button>
@@ -257,7 +251,12 @@ export function TriggerKpiStrip({
                 <div className="font-semibold text-[#111827]">
                   Триггер Bus Factor ≤ 1
                 </div>
-                <div className="mt-1 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
+                <p className="mt-1 text-[#4B5563]">
+                  Показывает навыки, где в активном составе остался 0 или 1
+                  человек с высоким уровнем (3 или 4): при их отпуске или уходе
+                  компетенция проседает.
+                </p>
+                <div className="mt-1.5 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
                   carriers(c) = |{"{ e in A : оценка >= 3 }"}| &lt;= 1
                 </div>
                 <p className="mt-2 text-[#4B5563]">
@@ -283,7 +282,7 @@ export function TriggerKpiStrip({
           </div>
 
           <div className="flex flex-col gap-1">
-            <p className="line-clamp-2 text-xs leading-snug text-[#4B5563]">
+            <p className="line-clamp-2 text-[13px] leading-snug text-[#374151]">
               {bfItems.length > 0
                 ? bfItems
                     .map(
@@ -298,7 +297,7 @@ export function TriggerKpiStrip({
             {hasBusFactorStaleWarning && (
               <p
                 data-testid="bus-factor-stale-warning"
-                className="text-[11px] font-medium text-[#B45309]"
+                className="text-xs font-medium text-[#B45309]"
               >
                 Истек TTL носителя: {staleCarriersOnBusFactor.join(", ")}
               </p>
@@ -361,7 +360,7 @@ export function TriggerKpiStrip({
                   data-testid="formula-toggle-critical_core_gap"
                   aria-label="Формула критических разрывов Ядра"
                   onClick={(e) => e.stopPropagation()}
-                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
                 >
                   <Info className="size-3.5" />
                 </button>
@@ -375,7 +374,12 @@ export function TriggerKpiStrip({
                 <div className="font-semibold text-[#111827]">
                   Критические разрывы Ядра
                 </div>
-                <div className="mt-1 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
+                <p className="mt-1 text-[#4B5563]">
+                  Выделяет обязательные навыки грейда, где сотрудник отстает от
+                  цели минимум на 2 балла - это главные темы для плана развития
+                  на 1-on-1.
+                </p>
+                <div className="mt-1.5 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
                   c из Ядра: цель(грейд, c) - факт[c] &gt;= 2
                 </div>
                 <p className="mt-2 text-[#4B5563]">
@@ -396,7 +400,7 @@ export function TriggerKpiStrip({
             </Popover>
           </div>
 
-          <p className="line-clamp-2 text-xs leading-snug text-[#4B5563]">
+          <p className="line-clamp-2 text-[13px] leading-snug text-[#374151]">
             {criticalItems.length > 0
               ? Array.from(
                   new Set(criticalItems.map((i) => i.employeeName))
@@ -459,7 +463,7 @@ export function TriggerKpiStrip({
                   data-testid="formula-toggle-systemic_failure"
                   aria-label="Формула системного провала"
                   onClick={(e) => e.stopPropagation()}
-                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
                 >
                   <Info className="size-3.5" />
                 </button>
@@ -473,7 +477,12 @@ export function TriggerKpiStrip({
                 <div className="font-semibold text-[#111827]">
                   Системный провал Ядра
                 </div>
-                <div className="mt-1 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
+                <p className="mt-1 text-[#4B5563]">
+                  Срабатывает, когда не менее половины активной команды не
+                  дотягивает до цели: это сигнал для общего обучения, а не вина
+                  одного человека.
+                </p>
+                <div className="mt-1.5 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
                   нижеЦели(c) &gt;= не менее половины активных (от 3 чел.)
                 </div>
                 <p className="mt-2 text-[#4B5563]">
@@ -498,7 +507,7 @@ export function TriggerKpiStrip({
             </Popover>
           </div>
 
-          <p className="line-clamp-2 text-xs leading-snug text-[#4B5563]">
+          <p className="line-clamp-2 text-[13px] leading-snug text-[#374151]">
             {!evaluation.triggers.systemicFailure.applicable
               ? "Минимум 3 активных сотрудника для оценки"
               : systemicItems.length > 0
@@ -567,7 +576,7 @@ export function TriggerKpiStrip({
                   data-testid="formula-toggle-potential_calibration"
                   aria-label="Условия калибровки потенциала и дисклеймер C&B"
                   onClick={(e) => e.stopPropagation()}
-                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                  className="-mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
                 >
                   <Info className="size-3.5" />
                 </button>
@@ -581,8 +590,13 @@ export function TriggerKpiStrip({
                 <div className="font-semibold text-[#111827]">
                   Калибровка потенциала (C&B контур)
                 </div>
-                <div className="mt-1 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
-                  Ядро 10/10 + ≥5/10 (Mid-&gt;Sen) или ≥3/5 (Sen-&gt;Lead) + TTL ок
+                <p className="mt-1 text-[#4B5563]">
+                  Подсвечивает аналитиков, готовых к обсуждению роста грейда на
+                  комиссии; само повышение зависит от бизнес-результатов и
+                  бюджета.
+                </p>
+                <div className="mt-1.5 rounded bg-[#F4F4F5] px-2 py-1 font-mono text-[11px] text-[#374151]">
+                  Ядро 10/10 + ≥5/10 (Middle на Senior) или ≥3/5 (Senior на Lead) + TTL ок
                 </div>
                 <p
                   data-testid="potential-cb-footnote"
@@ -599,7 +613,7 @@ export function TriggerKpiStrip({
                         ? potentialItems
                             .map(
                               (i) =>
-                                `${i.employeeName} (${i.currentGrade} -> ${i.nextGrade}: Ядро ${i.coreClosedCount}/10, превышений ${i.exceededCoreCompetencyIds.length})`
+                                `${i.employeeName} (с ${i.currentGrade} на ${i.nextGrade}: Ядро ${i.coreClosedCount}/10, превышений ${i.exceededCoreCompetencyIds.length})`
                             )
                             .join("; ")
                         : "0"}
@@ -608,7 +622,7 @@ export function TriggerKpiStrip({
                       <div className="font-medium text-[#B45309]">
                         Заблокировано по TTL:{" "}
                         {blockedStaleItems
-                          .map((i) => `${i.employeeName} (${i.currentGrade} -> ${i.nextGrade})`)
+                          .map((i) => `${i.employeeName} (на ${i.nextGrade})`)
                           .join(", ")}
                       </div>
                     )}
@@ -619,19 +633,19 @@ export function TriggerKpiStrip({
           </div>
 
           <div className="flex flex-col gap-0.5">
-            <p className="line-clamp-1 text-xs leading-snug text-[#4B5563]">
+            <p className="line-clamp-1 text-[13px] leading-snug text-[#374151]">
               {potentialItems.length > 0
                 ? potentialItems
                     .map(
                       (i) =>
-                        `${i.employeeName} (${SHORT_GRADE[i.currentGrade]} -> ${SHORT_GRADE[i.nextGrade]})`
+                        `${i.employeeName} (на ${i.nextGrade})`
                     )
                     .join(" · ")
                 : evaluation.activeCount === 0
                   ? "Нет активных сотрудников"
                   : "Кандидатов с актуальным TTL нет"}
             </p>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-xs text-[#4B5563]">
               Не дает автопромоушена без ФОТ
               {blockedStaleItems.length > 0
                 ? ` · блок TTL: ${blockedStaleItems.map((i) => i.employeeName).join(", ")}`

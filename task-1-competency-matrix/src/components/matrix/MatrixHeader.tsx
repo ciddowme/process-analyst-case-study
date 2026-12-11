@@ -1,6 +1,7 @@
 import {
   Download,
   FileText,
+  HelpCircle,
   Printer,
   RotateCcw,
   ScrollText,
@@ -104,9 +105,22 @@ export function MatrixHeader({
             <span className="text-[#D1D5DB]">·</span>
           </>
         )}
-        <span className={staleAiCount > 0 ? "font-medium text-[#B45309]" : ""}>
-          AI &gt;180 дн.: {staleAiCount}
-        </span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className={cn(
+                "inline-flex cursor-help items-center gap-1",
+                staleAiCount > 0 ? "font-medium text-[#B45309]" : "text-[#4B5563]"
+              )}
+            >
+              AI &gt;180 дн.: {staleAiCount}
+              <HelpCircle className="size-3 text-[#6B7280]" />
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            Срок годности оценки: навыки по ИИ пересматриваются каждые 6 месяцев, остальные - раз в год.
+          </TooltipContent>
+        </Tooltip>
         {staleStdCount > 0 && (
           <>
             <span className="text-[#D1D5DB]">·</span>
@@ -346,7 +360,7 @@ export function MatrixHeader({
                     <motion.span
                       layoutId="header-tab-underline"
                       transition={{ type: "spring", duration: 0.28, bounce: 0.08 }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#E30613]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#1E3A5F]"
                       aria-hidden="true"
                     />
                   )}

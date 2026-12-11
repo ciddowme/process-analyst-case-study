@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { AlertCircle, Clock, ShieldAlert } from "lucide-react";
+import { AlertCircle, Clock, HelpCircle, ShieldAlert } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -158,7 +158,7 @@ export function HeatmapMatrix({
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-30 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] bg-white px-2.5 py-2 align-bottom text-[11px] font-normal text-[#9CA3AF]"
+                className="sticky left-0 z-30 w-[192px] min-w-[192px] max-w-[192px] border-b border-r border-[#EAEAEA] bg-white px-2.5 py-2 align-bottom text-xs font-medium text-[#4B5563]"
               >
                 {view.roleMode === "employee" ? (
                   "Мой профиль"
@@ -166,9 +166,17 @@ export function HeatmapMatrix({
                   <div className="flex items-center justify-between gap-2">
                     <span>Команда ({visibleEmployees.length})</span>
                     {view.canToggleExclude && (
-                      <span className="text-[10px] font-medium text-[#9CA3AF]">
-                        What-If
-                      </span>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex cursor-help items-center gap-0.5 text-[11px] font-medium text-[#4B5563]">
+                            What-If
+                            <HelpCircle className="size-3 text-[#6B7280]" />
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          Стресс-тест: выключите сотрудника тумблером, чтобы увидеть, какие навыки останутся без подстраховки при отпуске или уходе.
+                        </TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
                 )}
@@ -223,7 +231,7 @@ export function HeatmapMatrix({
                             What-If
                           </span>
                         )}
-                        <span className="text-[11px] leading-tight font-medium text-[#111827]">
+                        <span className="text-[11.5px] leading-tight font-medium text-[#111827]">
                           {comp.shortName}
                         </span>
                       </div>
@@ -330,13 +338,13 @@ export function HeatmapMatrix({
                       >
                         <span
                           className={cn(
-                            "w-full truncate text-xs font-medium group-hover/name:underline",
-                            isExcluded ? "text-[#6B7280]" : "text-[#111827]"
+                            "w-full truncate text-[12.5px] font-medium group-hover/name:underline",
+                            isExcluded ? "text-[#4B5563]" : "text-[#111827]"
                           )}
                         >
                           {emp.name}
                         </span>
-                        <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[10px] leading-tight text-[#6B7280] tabular-nums">
+                        <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] leading-tight text-[#4B5563] tabular-nums">
                           <span>{emp.grade}</span>
                           <span>·</span>
                           <span>{emp.tenureYears} г.</span>
@@ -489,7 +497,7 @@ export function HeatmapMatrix({
                             Фокус
                           </span>
                         ) : (
-                          <span className="text-[11px] font-normal text-[#9CA3AF]">
+                          <span className="text-xs font-normal text-[#4B5563]">
                             В норме
                           </span>
                         )}
