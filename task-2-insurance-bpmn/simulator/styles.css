@@ -2026,14 +2026,20 @@ button {
   .left-sidebar {
     width: 376px;
   }
+  .proto-body {
+    padding: 8px 14px 10px;
+  }
   .trace-card {
-    padding: 10px 14px 11px;
+    padding: 8px 14px 10px;
+  }
+  .risks-card {
+    padding: 9px 14px 12px;
   }
   .trace-items {
     gap: 4px;
   }
   .trace-chip {
-    padding: 3.5px 6px;
+    padding: 3px 5.5px;
     font-size: 11px;
   }
 }

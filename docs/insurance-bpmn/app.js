@@ -2324,7 +2324,16 @@
       }
     });
 
-    document.addEventListener('scroll', () => hideTooltip(), true);
+    document.addEventListener('scroll', () => {
+      if (activeBtn && document.contains(activeBtn) && activeBtn.matches(':hover')) {
+        const r = activeBtn.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) {
+          positionAndShow(activeBtn);
+          return;
+        }
+      }
+      hideTooltip();
+    }, true);
     window.addEventListener('resize', () => hideTooltip());
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') hideTooltip();
