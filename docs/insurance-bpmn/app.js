@@ -735,6 +735,7 @@
     inspectorContent: document.getElementById('inspector-content'),
     btnCloseInspector: document.getElementById('btn-close-inspector'),
     traceItems: document.getElementById('trace-items'),
+    traceHintCount: document.getElementById('trace-hint-count'),
     onepagerRisksTbody: document.getElementById('onepager-risks-tbody'),
     btnPrintOnepager: document.getElementById('btn-print-onepager'),
     btnDownloadBpmn: document.getElementById('btn-download-bpmn'),
@@ -939,6 +940,10 @@
       if (risk) {
         dom.liveBadge.textContent = `РИСК ${risk.code}`;
         dom.liveBadge.classList.add('is-risk');
+        dom.liveBadge.setAttribute(
+          'data-help-tip',
+          `Сейчас на схеме подсвечены узлы продакшен-риска ${risk.code} (${risk.priority}). Нажмите «Сбросить» слева, чтобы вернуться к обычному шагу.`
+        );
         dom.liveText.textContent = state.inspectedElementId
           ? risk.title
           : `${risk.title} - ${risk.breaks}`;
@@ -947,6 +952,10 @@
     }
     dom.liveBadge.textContent = 'Сейчас';
     dom.liveBadge.classList.remove('is-risk');
+    dom.liveBadge.setAttribute(
+      'data-help-tip',
+      'Показывает, что именно происходит на выбранном шаге сценария. Кликните по любому узлу на схеме, чтобы открыть его технические параметры в инспекторе.'
+    );
     dom.liveText.textContent = currentStep().explanation;
   }
 
@@ -978,6 +987,10 @@
     const step = currentStep();
     dom.protoStatePill.textContent = step.pill;
     dom.protoStatePill.className = `proto-state-pill ${step.pillTone}`.trim();
+    dom.protoStatePill.setAttribute(
+      'data-help-tip',
+      `Статус экрана покупателя на шаге ${state.stepIndex + 1} (${step.pill}): отражает состояние интерфейса клиента на схеме справа.`
+    );
 
     let html = '';
     if (step.screen === 'search') {
@@ -1458,6 +1471,9 @@
   }
 
   function renderTraceBar() {
+    if (dom.traceHintCount) {
+      dom.traceHintCount.textContent = `Шаг ${state.stepIndex + 1} из ${state.steps.length}`;
+    }
     dom.traceItems.innerHTML = state.steps
       .map((stepKey, idx) => {
         const def = STEP_DEFS[stepKey];
@@ -1473,13 +1489,6 @@
         goToStep(Number(chip.dataset.stepIndex));
       });
     });
-
-    requestAnimationFrame(() => {
-      const currentChip = dom.traceItems.querySelector('.trace-chip.is-current');
-      if (currentChip && typeof currentChip.scrollIntoView === 'function') {
-        currentChip.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-      }
-    });
   }
 
   function renderRisksBlock() {
@@ -1490,7 +1499,7 @@
           class="risk-chip ${state.selectedRiskCode === r.code ? 'is-selected' : ''}"
           data-risk-code="${r.code}"
           id="risk-chip-${r.code}"
-          title="${escapeHtml(r.code + ': ' + r.title)}"
+          data-help-tip="${escapeHtml(r.code + ' (' + r.priority + '): ' + r.title + '. Нажмите, чтобы подсветить узел на схеме.')}"
           aria-label="${escapeHtml(r.code + ': ' + r.title)}"
         >
           <span class="risk-code">${r.code}</span>
@@ -1517,9 +1526,13 @@
       hintEl.textContent = 'Нажмите R1-R6, чтобы подсветить узел на схеме и увидеть разбор риска.';
       dom.risksList.insertAdjacentElement('afterend', hintEl);
     } else {
+      const priorityTip =
+        selected.priorityClass === 'is-blocker'
+          ? 'Блокер запуска: критическая проблема, без исправления которой в продакшене возможны дубли списаний, потеря полиса или нарушение 152-ФЗ.'
+          : 'Высокий риск: заметно влияет на конверсию, задержку ответа СК или перерасчет цены.';
       dom.riskDetail.classList.remove('is-hidden');
       dom.riskDetail.innerHTML = `
-        <h3 class="risk-detail-title">${selected.code}: ${escapeHtml(selected.title)} <span class="risk-priority ${selected.priorityClass}">${escapeHtml(selected.priority)}</span></h3>
+        <h3 class="risk-detail-title">${selected.code}: ${escapeHtml(selected.title)} <span class="risk-priority ${selected.priorityClass}" data-help-tip="${escapeHtml(priorityTip)}">${escapeHtml(selected.priority)}</span></h3>
         <div class="risk-detail-row"><span class="risk-detail-label">Узел на схеме:</span> ${escapeHtml(selected.nodesLabel)}</div>
         <div class="risk-detail-row"><span class="risk-detail-label">Что ломается:</span> ${escapeHtml(selected.breaks)}</div>
         <div class="risk-detail-row"><span class="risk-detail-label">Как закрываем:</span> ${escapeHtml(selected.mitigation)}</div>
@@ -1529,13 +1542,18 @@
 
   function renderOnePagerTable() {
     dom.onepagerRisksTbody.innerHTML = RISKS.map(
-      (r) => `
+      (r) => {
+        const priorityTip =
+          r.priorityClass === 'is-blocker'
+            ? 'Блокер запуска: критическая ошибка, без закрытия которой сервис нельзя выводить на реальных клиентов.'
+            : 'Высокий риск: ощутимо влияет на стабильность, задержки или конверсию.';
+        return `
         <tr class="op-risk-row" data-risk-code="${r.code}" title="Нажмите, чтобы показать ${r.code} на схеме">
           <td>
             <div class="op-risk-head">
               <span class="op-risk-head-left">
                 <span class="op-risk-code">${r.code}.</span>
-                <span class="risk-priority ${r.priorityClass}">${escapeHtml(r.priority)}</span>
+                <span class="risk-priority ${r.priorityClass}" data-help-tip="${escapeHtml(priorityTip)}">${escapeHtml(r.priority)}</span>
               </span>
               <span class="op-row-arrow" aria-hidden="true">↗</span>
             </div>
@@ -1545,7 +1563,8 @@
           <td>${escapeHtml(r.breaks)}</td>
           <td>${escapeHtml(r.mitigation)}</td>
         </tr>
-      `
+      `;
+      }
     ).join('');
 
     dom.onepagerRisksTbody.querySelectorAll('.op-risk-row').forEach((row) => {
@@ -2277,20 +2296,31 @@
       tipEl.setAttribute('aria-hidden', 'true');
     }
 
-    document.querySelectorAll('[data-help-tip]').forEach((btn) => {
-      btn.addEventListener('mouseenter', () => positionAndShow(btn));
-      btn.addEventListener('mouseleave', () => hideTooltip(btn));
-      btn.addEventListener('focus', () => positionAndShow(btn));
-      btn.addEventListener('blur', () => hideTooltip(btn));
-      if (!btn.matches('a')) {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (activeBtn === btn && tipEl.classList.contains('is-visible')) {
-            hideTooltip(btn);
-          } else {
-            positionAndShow(btn);
-          }
-        });
+    document.addEventListener('mouseover', (e) => {
+      const btn = e.target?.closest?.('[data-help-tip]');
+      if (btn && btn !== activeBtn) {
+        positionAndShow(btn);
+      }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      const btn = e.target?.closest?.('[data-help-tip]');
+      if (btn && (!e.relatedTarget || !btn.contains(e.relatedTarget))) {
+        hideTooltip(btn);
+      }
+    });
+
+    document.addEventListener('focusin', (e) => {
+      const btn = e.target?.closest?.('[data-help-tip]');
+      if (btn) {
+        positionAndShow(btn);
+      }
+    });
+
+    document.addEventListener('focusout', (e) => {
+      const btn = e.target?.closest?.('[data-help-tip]');
+      if (btn && (!e.relatedTarget || !btn.contains(e.relatedTarget))) {
+        hideTooltip(btn);
       }
     });
 
@@ -2300,6 +2330,16 @@
       if (e.key === 'Escape') hideTooltip();
     });
     document.addEventListener('click', (e) => {
+      const helpBtn = e.target?.closest?.('.help-tip-btn');
+      if (helpBtn && helpBtn.hasAttribute('data-help-tip')) {
+        e.stopPropagation();
+        if (activeBtn === helpBtn && tipEl.classList.contains('is-visible')) {
+          hideTooltip(helpBtn);
+        } else {
+          positionAndShow(helpBtn);
+        }
+        return;
+      }
       if (activeBtn && !activeBtn.contains(e.target)) {
         hideTooltip();
       }

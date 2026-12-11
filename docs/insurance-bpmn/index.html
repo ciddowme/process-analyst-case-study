@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none';" />
   <title>Покупка страхового полиса (OMG BPMN 2.0) - Интерактивный симулятор</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css?v=58" />
+  <link rel="stylesheet" href="./styles.css?v=59" />
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -140,6 +140,27 @@
           </div>
         </section>
 
+        <!-- Журнал пути в левой панели (над рисками продакшена) -->
+        <section class="trace-card" aria-label="Журнал пройденных шагов">
+          <div class="trace-header">
+            <div class="help-inline">
+              <h2 class="section-heading">Журнал пути</h2>
+              <span class="help-tip">
+                <button
+                  type="button"
+                  class="help-tip-btn"
+                  aria-label="Что такое журнал пути"
+                  data-help-tip="Хронология пройденных шагов выбранного сценария. Нажмите на любой шаг в журнале, чтобы сразу перейти к нему и подсветить узел на схеме."
+                >?</button>
+              </span>
+            </div>
+            <span class="trace-hint-count" id="trace-hint-count">Шаг 1 из 9</span>
+          </div>
+          <div class="trace-items" id="trace-items">
+            <!-- Чипы пройденных шагов -->
+          </div>
+        </section>
+
         <!-- Блок 6 рисков продакшена (R1-R6) -->
         <section class="risks-card" aria-label="6 рисков продакшена">
           <div class="risks-header">
@@ -189,10 +210,22 @@
             </div>
 
             <!-- Легенда статусов на холсте -->
-            <div class="canvas-legend" aria-hidden="true">
-              <span class="legend-item"><i class="swatch swatch-active"></i>Активный узел</span>
-              <span class="legend-item"><i class="swatch swatch-done"></i>Пройдено</span>
-              <span class="legend-item"><i class="swatch swatch-risk"></i>Риск R1-R6</span>
+            <div class="canvas-legend">
+              <span
+                class="legend-item"
+                tabindex="0"
+                data-help-tip="Активный узел: текущий шаг выбранного сценария, который сейчас подсвечен на схеме."
+              ><i class="swatch swatch-active"></i>Активный узел</span>
+              <span
+                class="legend-item"
+                tabindex="0"
+                data-help-tip="Пройдено: шаги и переходы, через которые процесс уже прошел к текущему моменту."
+              ><i class="swatch swatch-done"></i>Пройдено</span>
+              <span
+                class="legend-item"
+                tabindex="0"
+                data-help-tip="Риск R1-R6: узел продакшена, выбранный для разбора в блоке 6 рисков слева."
+              ><i class="swatch swatch-risk"></i>Риск R1-R6</span>
             </div>
           </div>
 
@@ -209,24 +242,6 @@
               <!-- Заполняется в app.js -->
             </div>
           </aside>
-        </div>
-
-        <!-- Компактный журнал пройденных узлов -->
-        <div class="trace-bar" aria-label="Журнал пройденных узлов">
-          <span class="help-inline">
-            <span class="trace-label">Журнал пути:</span>
-            <span class="help-tip">
-              <button
-                type="button"
-                class="help-tip-btn"
-                aria-label="Что такое журнал пути"
-                data-help-tip="Хронология пройденных шагов выбранного сценария. Нажмите на любой шаг в ленте, чтобы сразу перейти к нему и открыть детали узла."
-              >?</button>
-            </span>
-          </span>
-          <div class="trace-items" id="trace-items">
-            <!-- Чипы пройденных шагов -->
-          </div>
         </div>
       </section>
     </main>
@@ -304,7 +319,7 @@
   <div id="global-help-tooltip" class="global-help-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="./assets/bpmn-navigated-viewer.production.min.js"></script>
-  <script src="./assets/bundle-data.js?v=58"></script>
-  <script src="./app.js?v=58"></script>
+  <script src="./assets/bundle-data.js?v=59"></script>
+  <script src="./app.js?v=59"></script>
 </body>
 </html>

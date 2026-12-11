@@ -1,5 +1,6 @@
-import { useRef, useState, type KeyboardEvent } from "react";
-import { AlertCircle, Clock, HelpCircle, ShieldAlert } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
+import { AlertCircle, Clock, HelpCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -27,6 +28,14 @@ interface HeatmapMatrixProps {
   onResetFilters: () => void;
 }
 
+const LEVEL_SHORT_NAMES: Record<number, string> = {
+  0: "Нет опыта",
+  1: "С наставником",
+  2: "Самостоятельно",
+  3: "Автономный эксперт",
+  4: "Лидер практики",
+};
+
 const EXCLUDED_CELL_STYLE =
   "bg-[#ECECE9] text-[#6B7280] border border-dashed border-[#D1D5DB]";
 const EXCLUDED_GAP_STYLE =
@@ -46,7 +55,23 @@ export function HeatmapMatrix({
     rowIndex: number;
     colIndex: number;
   } | null>(null);
+  const [cellTooltip, setCellTooltip] = useState<{
+    rect: DOMRect;
+    empName: string;
+    compName: string;
+    score: number;
+    target: number;
+    gap: number;
+    isCoreCriticalGap: boolean;
+    isExcluded: boolean;
+  } | null>(null);
   const cellRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const clearTooltip = () => setCellTooltip(null);
+    window.addEventListener("scroll", clearTooltip, true);
+    return () => window.removeEventListener("scroll", clearTooltip, true);
+  }, []);
 
   const visibleCompetencies = view.visibleCompetencies;
   const visibleEmployees = view.visibleEmployees;
@@ -88,6 +113,7 @@ export function HeatmapMatrix({
       return;
     } else if (event.key === "Escape") {
       setHoveredCoord(null);
+      setCellTooltip(null);
       event.currentTarget.blur();
       return;
     } else {
@@ -226,7 +252,6 @@ export function HeatmapMatrix({
                         )
                       }
                       onMouseLeave={() => setHoveredCoord(null)}
-                      title={`${comp.name} - открыть шкалу BARS 0-4`}
                       className="flex h-full min-h-[68px] w-full flex-col justify-between gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-[#27272A]"
                     >
                       <div className="flex flex-col gap-0.5">
@@ -244,29 +269,58 @@ export function HeatmapMatrix({
                         data-testid={`competency-badges-${comp.id}`}
                         className="flex flex-nowrap items-center gap-1 whitespace-nowrap text-[10.5px] leading-none tabular-nums"
                       >
-                        <span
-                          className={cn(
-                            "font-medium",
-                            comp.criticality === "core"
-                              ? "text-[#71717A]"
-                              : "text-[#27272A]"
-                          )}
-                        >
-                          {comp.criticality === "core" ? "Ядро" : "Спец."}
-                        </span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span
+                              className={cn(
+                                "cursor-help font-medium underline decoration-dotted decoration-[#D4D4D8] underline-offset-2",
+                                comp.criticality === "core"
+                                  ? "text-[#71717A]"
+                                  : "text-[#27272A]"
+                              )}
+                            >
+                              {comp.criticality === "core" ? "Ядро" : "Спец."}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {comp.criticality === "core"
+                              ? "Ядро: обязательная компетенция для каждого аналитика команды. Разрыв >= 2 ступ. считается критическим."
+                              : "Специализация: профильный навык для части команды. По ней особенно важно иметь 2+ носителей."}
+                          </TooltipContent>
+                        </Tooltip>
 
                         {view.roleMode === "manager" && (
                           <>
                             <span className="text-[#D1D5DB]">·</span>
                             {busFactorRisk ? (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-[#FEE2E2] px-1 py-0.5 text-[10.5px] leading-none font-semibold text-[#991B1B]">
-                                <ShieldAlert className="size-2.5" />
-                                BF: {carriersCount}
-                              </span>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    data-testid={`bf-badge-${comp.id}`}
+                                    className="inline-flex cursor-help items-center gap-0.5 rounded bg-[#FEE2E2] px-1 py-0.5 text-[10.5px] leading-none font-semibold text-[#991B1B]"
+                                  >
+                                    <HelpCircle className="size-2.5 shrink-0" />
+                                    BF: {carriersCount}
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  Bus Factor (фактор незаменимости) = {carriersCount}: в команде только {carriersCount} человек с уровнем 3+. Если уйдет или заболеет, навык некому подстраховать.
+                                </TooltipContent>
+                              </Tooltip>
                             ) : (
-                              <span className="font-medium text-[#4B5563]">
-                                BF: {carriersCount}
-                              </span>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    data-testid={`bf-badge-${comp.id}`}
+                                    className="cursor-help font-medium text-[#4B5563] underline decoration-dotted decoration-[#D4D4D8] underline-offset-2"
+                                  >
+                                    BF: {carriersCount}
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  Bus Factor = {carriersCount}: в команде {carriersCount} чел. с уровнем 3+, риск единой точки отказа подстрахован.
+                                </TooltipContent>
+                              </Tooltip>
                             )}
                           </>
                         )}
@@ -353,19 +407,42 @@ export function HeatmapMatrix({
                           <span>·</span>
                           <span>{emp.tenureYears} г.</span>
                           {isAiStale && !isExcluded && (
-                            <span className="rounded bg-[#FEF3C7] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#92400E]">
-                              AI &gt;180д
-                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="inline-flex cursor-help items-center gap-0.5 rounded bg-[#FEF3C7] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#92400E]">
+                                  AI &gt;180д
+                                  <HelpCircle className="size-2 shrink-0" />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Оценка AI-навыков старше 180 дней: инструменты ИИ быстро меняются, нужна быстрая перекалибровка.
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                           {isStandardStale && !isExcluded && (
-                            <span className="rounded bg-[#FEE2E2] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#991B1B]">
-                              Баз. &gt;365д
-                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="inline-flex cursor-help items-center gap-0.5 rounded bg-[#FEE2E2] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#991B1B]">
+                                  Баз. &gt;365д
+                                  <HelpCircle className="size-2 shrink-0" />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Ежегодная базовая калибровка просрочена (старше 365 дней): стоит обновить оценку по новым артефактам.
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                           {isExcluded && (
-                            <span className="rounded bg-[#E5E7EB] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#4B5563]">
-                              Вне расчета
-                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="inline-flex cursor-help items-center gap-0.5 rounded bg-[#E5E7EB] px-1 py-0.5 text-[9.5px] leading-none font-medium text-[#4B5563]">
+                                  Вне расчета
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Сотрудник временно исключен What-If сценарием для проверки устойчивости команды.
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                         </span>
                       </button>
@@ -415,13 +492,37 @@ export function HeatmapMatrix({
                           type="button"
                           data-testid={`cell-${emp.id}-${comp.id}`}
                           onClick={() => onSelectEmployee(emp.id)}
-                          onMouseEnter={() =>
-                            setHoveredCoord({ rowIndex, colIndex })
-                          }
-                          onMouseLeave={() => setHoveredCoord(null)}
-                          onFocus={() =>
-                            setHoveredCoord({ rowIndex, colIndex })
-                          }
+                          onMouseEnter={(e) => {
+                            setHoveredCoord({ rowIndex, colIndex });
+                            setCellTooltip({
+                              rect: e.currentTarget.getBoundingClientRect(),
+                              empName: emp.name,
+                              compName: comp.shortName,
+                              score,
+                              target,
+                              gap,
+                              isCoreCriticalGap,
+                              isExcluded,
+                            });
+                          }}
+                          onMouseLeave={() => {
+                            setHoveredCoord(null);
+                            setCellTooltip(null);
+                          }}
+                          onFocus={(e) => {
+                            setHoveredCoord({ rowIndex, colIndex });
+                            setCellTooltip({
+                              rect: e.currentTarget.getBoundingClientRect(),
+                              empName: emp.name,
+                              compName: comp.shortName,
+                              score,
+                              target,
+                              gap,
+                              isCoreCriticalGap,
+                              isExcluded,
+                            });
+                          }}
+                          onBlur={() => setCellTooltip(null)}
                           onKeyDown={(e) =>
                             handleCellKeyDown(e, rowIndex, colIndex, emp.id)
                           }
@@ -514,6 +615,67 @@ export function HeatmapMatrix({
           </tbody>
         </table>
       </div>
+      {cellTooltip &&
+        createPortal(
+          <div
+            data-testid="matrix-cell-tooltip"
+            role="tooltip"
+            style={{
+              left: Math.min(
+                Math.max(
+                  12,
+                  cellTooltip.rect.left + cellTooltip.rect.width / 2 - 132
+                ),
+                window.innerWidth - 276
+              ),
+              ...(cellTooltip.rect.top > 136
+                ? {
+                    bottom: window.innerHeight - cellTooltip.rect.top + 8,
+                  }
+                : {
+                    top: cellTooltip.rect.bottom + 8,
+                  }),
+            }}
+            className="pointer-events-none fixed z-50 w-[264px] rounded-lg border border-[#27272A] bg-[#18181B] px-3 py-2 text-[11px] leading-relaxed text-white shadow-lg"
+          >
+            <div className="font-semibold text-white">
+              {cellTooltip.empName} · {cellTooltip.compName}
+            </div>
+            <div className="mt-0.5 text-[#E4E4E7]">
+              Уровень {cellTooltip.score} ({LEVEL_SHORT_NAMES[cellTooltip.score]}) · Цель грейда: {cellTooltip.target}
+            </div>
+            {cellTooltip.gap >= 1 ? (
+              <div
+                className={
+                  cellTooltip.isCoreCriticalGap
+                    ? "mt-0.5 font-medium text-[#FCA5A5]"
+                    : "mt-0.5 font-medium text-[#FDE68A]"
+                }
+              >
+                {cellTooltip.isCoreCriticalGap
+                  ? `Критический разрыв -${cellTooltip.gap}: Ядро ниже цели на ${cellTooltip.gap} ступ.`
+                  : `Разрыв -${cellTooltip.gap}: до цели грейда не хватает ${cellTooltip.gap} ступ.`}
+              </div>
+            ) : cellTooltip.score > cellTooltip.target ? (
+              <div className="mt-0.5 font-medium text-[#A7F3D0]">
+                Выше цели грейда (+{cellTooltip.score - cellTooltip.target} ступ.)
+              </div>
+            ) : (
+              <div className="mt-0.5 text-[#A1A1AA]">
+                Цель грейда закрыта без разрыва
+              </div>
+            )}
+            {cellTooltip.isExcluded && (
+              <div className="mt-0.5 text-[#D4D4D8]">
+                Сотрудник исключен What-If сценарием из расчета рисков.
+              </div>
+            )}
+            <div className="mt-1 text-[10px] text-[#A1A1AA]">
+              Нажмите на ячейку, чтобы открыть карточку 1-on-1
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

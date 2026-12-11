@@ -8,6 +8,7 @@ import {
   Clock,
   Copy,
   FileCheck2,
+  HelpCircle,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
   buildOneOnOneAgenda,
@@ -186,20 +192,36 @@ export function EmployeeDrawer({
             </span>
             <span className="text-[#D1D5DB]">·</span>
             {detail.aiCalibrationStale ? (
-              <span className="inline-flex items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-xs font-medium text-[#92400E]">
-                <Clock className="size-3" />
-                Перекалибровка AI &gt;180 дн.
-              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex cursor-help items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-xs font-medium text-[#92400E]">
+                    <Clock className="size-3" />
+                    Перекалибровка AI &gt;180 дн.
+                    <HelpCircle className="size-3 shrink-0" />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Навыки работы с ИИ-инструментами перепроверяют каждые 180 дней, потому что практики и политики быстро обновляются.
+                </TooltipContent>
+              </Tooltip>
             ) : (
               <span>AI-калибровка актуальна</span>
             )}
             <span className="text-[#D1D5DB]">·</span>
             <span className="whitespace-nowrap">
               {detail.standardCalibrationStale ? (
-                <span className="inline-flex items-center gap-1 rounded bg-[#FEE2E2] px-1.5 py-0.5 text-xs font-medium text-[#991B1B]">
-                  <Clock className="size-3" />
-                  Базовая &gt;365 дн.
-                </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex cursor-help items-center gap-1 rounded bg-[#FEE2E2] px-1.5 py-0.5 text-xs font-medium text-[#991B1B]">
+                      <Clock className="size-3" />
+                      Базовая &gt;365 дн.
+                      <HelpCircle className="size-3 shrink-0" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Годовая калибровка грейда просрочена (старше 365 дней): нужно подтвердить актуальность оценок по артефактам.
+                  </TooltipContent>
+                </Tooltip>
               ) : (
                 <span>Базовая (12 мес.) ок</span>
               )}{" "}
@@ -222,14 +244,30 @@ export function EmployeeDrawer({
                     Снят на время What-If исключения
                   </span>
                 ) : managerPotential.status === "calibration_candidate" ? (
-                  <span className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-xs font-semibold text-[#18181B]">
-                    <Award className="size-3" />
-                    Кандидат на {managerPotential.nextGrade}
-                  </span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex cursor-help items-center gap-1 rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-xs font-semibold text-[#18181B]">
+                        <Award className="size-3" />
+                        Кандидат на {managerPotential.nextGrade}
+                        <HelpCircle className="size-3 text-[#71717A]" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Профиль по оценкам и срокам подтверждения соответствует целевой планке {managerPotential.nextGrade}.
+                    </TooltipContent>
+                  </Tooltip>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-xs font-medium text-[#92400E]">
-                    Блок TTL (на {managerPotential.nextGrade})
-                  </span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex cursor-help items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-xs font-medium text-[#92400E]">
+                        Блок TTL (на {managerPotential.nextGrade})
+                        <HelpCircle className="size-3 shrink-0" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Переход на {managerPotential.nextGrade} заблокирован: часть оценок устарела по сроку действия (TTL) и требует перекалибровки.
+                    </TooltipContent>
+                  </Tooltip>
                 )}
               </div>
               <p className="text-xs text-[#4B5563]">
@@ -389,16 +427,26 @@ export function EmployeeDrawer({
                           <span className="text-[13px] font-medium text-[#111827]">
                             {row.score} / {row.target}
                           </span>
-                          <span
-                            className={cn(
-                              "inline-flex items-center rounded px-1.5 py-0.5 text-xs leading-none font-semibold",
-                              isCoreCritical
-                                ? "bg-[#FEE2E2] text-[#991B1B]"
-                                : "bg-[#FEF3C7] text-[#92400E]"
-                            )}
-                          >
-                            -{row.gap}
-                          </span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span
+                                className={cn(
+                                  "inline-flex cursor-help items-center gap-0.5 rounded px-1.5 py-0.5 text-xs leading-none font-semibold",
+                                  isCoreCritical
+                                    ? "bg-[#FEE2E2] text-[#991B1B]"
+                                    : "bg-[#FEF3C7] text-[#92400E]"
+                                )}
+                              >
+                                -{row.gap}
+                                <HelpCircle className="size-2.5 shrink-0" />
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {isCoreCritical
+                                ? `Критический разрыв: оценка ${row.score} на ${row.gap} ступ. ниже цели грейда (${row.target}) по обязательной компетенции Ядра.`
+                                : `Разрыв ${row.gap} ступ.: текущий уровень ${row.score}, целевая планка для текущего грейда ${row.target}.`}
+                            </TooltipContent>
+                          </Tooltip>
                         </div>
                       </div>
 
@@ -573,9 +621,17 @@ export function EmployeeDrawer({
                             {row.score} / {row.target}
                           </span>
                           {aboveTarget > 0 ? (
-                            <span className="rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-xs font-semibold text-[#18181B]">
-                              +{aboveTarget}
-                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="inline-flex cursor-help items-center gap-0.5 rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 text-xs font-semibold text-[#18181B]">
+                                  +{aboveTarget}
+                                  <HelpCircle className="size-2.5 text-[#71717A]" />
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Оценка {row.score} на {aboveTarget} ступ. выше целевого уровня текущего грейда ({row.target}).
+                              </TooltipContent>
+                            </Tooltip>
                           ) : (
                             <span className="text-xs text-[#4B5563]">
                               В норме

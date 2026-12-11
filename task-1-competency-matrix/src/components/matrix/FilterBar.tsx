@@ -409,7 +409,7 @@ export function FilterBar({
                 масштаб влияния от личной задачи через команду и рабочие группы к
                 уровню компании.
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="inline-flex items-center gap-1">
                   <span className="inline-flex items-center rounded border border-[#D97706] bg-[#FEF3C7] px-1 text-[10px] font-semibold text-[#78350F]">
                     -1
@@ -422,6 +422,20 @@ export function FilterBar({
                   </span>
                   <span>критический разрыв Ядра (≥ 2)</span>
                 </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1 text-[10px] font-semibold text-[#18181B]">
+                    +1
+                  </span>
+                  <span>выше цели грейда</span>
+                </span>
+              </div>
+              <div className="mt-2.5 flex flex-col gap-1 border-t border-[#F3F4F6] pt-2 text-[11px] text-[#4B5563]">
+                <div>
+                  <strong className="text-[#111827]">BF: 1</strong> — риск незаменимости: уровень 3+ по компетенции есть только у 1 человека.
+                </div>
+                <div>
+                  <strong className="text-[#111827]">AI &gt;180д / Баз. &gt;365д</strong> — пора обновить оценку AI-инструментов или годовую калибровку.
+                </div>
               </div>
               <div className="mt-2 text-[#6B7280]">
                 Верхние триггеры всегда считаются по всему активному составу команды.
